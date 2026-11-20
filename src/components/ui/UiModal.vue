@@ -158,6 +158,19 @@ dialog.fit-content {
 .fit-content .panel {
   height: auto;
 }
+dialog:where([data-theme='sparkle-on'] *) {
+  border-top-color: var(--sparkle-pink);
+  box-shadow: 5px 5px 0 var(--sparkle-cyan);
+}
+dialog:where([data-theme='sparkle-on'] *)::backdrop {
+  background: #25132980;
+}
+h2:where([data-theme='sparkle-on'] *) {
+  font-weight: 800;
+  text-transform: none;
+  color: var(--color-on-page);
+  text-shadow: var(--theme-heading-shadow);
+}
 dialog:where([data-theme='never-midnight'] *) {
   --color-surface: #211a29;
   --color-subtle: #382a43;

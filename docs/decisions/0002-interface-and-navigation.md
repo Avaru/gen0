@@ -11,6 +11,8 @@ Use shared controls and setting themes so generators and character sheets stay c
 - Results are temporary. Details visibility stays in app state, survives navigation, and resets on reload. Manual generation may reveal results; automatic generation and route restoration do not scroll. Append more results without moving the viewport.
 - Character-sheet state, generation, sharing, and printing follow [character sheets and sharing](0005-character-sheets-and-sharing.md).
 
+Sparkle On uses its white, cyan, and magenta theme on generator routes and About, including the shared pickers. The masthead pairs Orbitron with Bodoni Moda. Headings and buttons use Orbitron, result names use Barlow, and body text uses Barlow Semi Condensed. The setting has no character-sheet link.
+
 ## Sheet navigation and portrait prompts
 
 Top navigation keeps the order Name generator, character sheet, Setting, About, omitting the current page’s link. The Cyberpunk and Mothership sheet navigation links are labeled “Char sheet” and are hidden while their sheet is open. The CBR+PNK navigation link opens `/chars/cbrpnk` using Generic, regardless of the selected Cyberpunk flavor. With Details shown, each runner result has an arrow that opens a fresh sheet with its profile stats and augmentation. Never Midnight's Student sheet link opens the feature-gated `/chars/never-midnight` route. Mothership's arrow opens a temporary mini sheet below the category controls on the same page. Its document action opens the full sheet at `/chars/mothership`, carrying the open mini character when it belongs to that result. The Mothership navigation also links directly to the full sheet.

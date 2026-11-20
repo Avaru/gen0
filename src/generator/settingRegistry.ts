@@ -58,8 +58,8 @@ const mothershipSetting = {
 const sparkleOnSetting = {
   id: 'sparkle-on',
   label: 'Sparkle On',
-  caption: 'Sparkle On name generator',
-  theme: 'cyberpunk',
+  caption: 'Name generator',
+  theme: 'sparkle-on',
   flavors: [],
   defaultCategory: 'fashion-items',
   categories: sparkleOnCategories,

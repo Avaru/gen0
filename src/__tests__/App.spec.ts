@@ -832,7 +832,10 @@ describe('name generator interface', () => {
 
       const sparkleOnPath = '/sparkle-on/fashion-items'
       expect(router.currentRoute.value.path).toBe(sparkleOnPath)
-      expect(wrapper.get('header .caption').text()).toBe('Sparkle On name generator')
+      expect(wrapper.get('.shell').attributes('data-theme')).toBe('sparkle-on')
+      expect(wrapper.get('.sparkle-masthead .ink').text()).toBe('gen 0')
+      expect(wrapper.get('.sparkle-masthead .caption').text()).toContain('Sparkle On')
+      expect(wrapper.find('nav a[href^="/chars"]').exists()).toBe(false)
       expect(wrapper.get('nav a[href$="/about"]').attributes('href')).toBe(`${sparkleOnPath}/about`)
       expect(wrapper.get('#results-heading').text()).toBe('Fashion Items')
       expect(wrapper.find('input[name="flavor"]').exists()).toBe(false)
@@ -844,9 +847,17 @@ describe('name generator interface', () => {
       router.back()
       await flushPromises()
       expect(router.currentRoute.value.path).toBe('/cyberpunk/shadowrun/runners')
+      expect(wrapper.get('.shell').attributes('data-theme')).toBe('cyberpunk')
       router.forward()
       await flushPromises()
       expect(router.currentRoute.value.path).toBe(sparkleOnPath)
+      expect(wrapper.get('.shell').attributes('data-theme')).toBe('sparkle-on')
+
+      await wrapper.get('nav a[href$="/about"]').trigger('click')
+      await flushPromises()
+      expect(router.currentRoute.value.path).toBe(`${sparkleOnPath}/about`)
+      expect(wrapper.get('.shell').attributes('data-theme')).toBe('sparkle-on')
+      expect(wrapper.get('article h1').text()).toBe('About gen 0')
 
       const reloaded = await setup(sparkleOnPath)
       expect(reloaded.wrapper.get('#results-heading').text()).toBe('Fashion Items')

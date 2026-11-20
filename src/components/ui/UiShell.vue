@@ -86,7 +86,7 @@ const aboutNavigation = computed(() => ({
     page === 'generator' ? 'Skip to generator' : 'Skip to content'
   }}</a>
   <div class="shell" :data-theme="theme">
-    <header>
+    <header :class="{ 'sparkle-header': theme === 'sparkle-on' }">
       <nav aria-label="Main navigation">
         <RouterLink
           v-if="page !== 'generator'"
@@ -119,18 +119,27 @@ const aboutNavigation = computed(() => ({
           >
         </RouterLink>
       </nav>
-      <UiBrandTitle />
-      <h1 v-if="isCharacter" class="caption">
-        {{ setting.label === 'Cyberpunk' ? 'CBR+PNK' : setting.label }}
-        <span class="caption-line">{{
-          setting.id === 'cyberpunk'
-            ? 'Runner sheet'
-            : setting.id === 'mothership'
-              ? 'Character sheet'
-              : 'Student sheet'
-        }}</span>
-      </h1>
-      <span v-else class="caption">{{ setting.caption }}</span>
+      <div v-if="theme === 'sparkle-on'" class="sparkle-masthead">
+        <UiBrandTitle />
+        <span class="caption">
+          {{ setting.label }}
+          <span class="caption-line">{{ setting.caption }}</span>
+        </span>
+      </div>
+      <template v-else>
+        <UiBrandTitle />
+        <h1 v-if="isCharacter" class="caption">
+          {{ setting.label === 'Cyberpunk' ? 'CBR+PNK' : setting.label }}
+          <span class="caption-line">{{
+            setting.id === 'cyberpunk'
+              ? 'Runner sheet'
+              : setting.id === 'mothership'
+                ? 'Character sheet'
+                : 'Student sheet'
+          }}</span>
+        </h1>
+        <span v-else class="caption">{{ setting.caption }}</span>
+      </template>
       <div v-if="isCharacter && setting.id === 'cyberpunk'" class="character-actions">
         <UiButton
           :aria-expanded="showCharacterGuide"

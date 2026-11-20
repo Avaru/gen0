@@ -29,7 +29,7 @@ The Spells category at `/never-midnight/spells` combines the bc rulebook's conce
 
 ## Sparkle On
 
-Sparkle On is the setting and Birka is its city. The setting uses the Generic Cyberpunk theme and offers Fashion Items, Designers, Names, Device data, Corporations, Gangs, Restaurants, Bars, Food menu, and Shops. Shared generators use generic pools, including names for companies and their related companies. Names appears under People at `/sparkle-on/mixed`. It keeps the Mixed generator’s output and adds two distinct fashion attributes below the name.
+Sparkle On is the setting and Birka is its city. The setting offers Fashion Items, Designers, Names, Device data, Corporations, Gangs, Restaurants, Bars, Food menu, and Shops. Shared generators use generic pools, including names for companies and their related companies. Names appears under People at `/sparkle-on/mixed`. It keeps the Mixed generator’s output and adds two distinct fashion attributes below the name.
 
 Fashion Items is the default at `/sparkle-on/fashion-items`. It combines one attribute, one fashion tag from the shared list, and an item chosen by slot. There is a 20% chance of adding a second, distinct tag. Details shows one tier from SSS through D. The saved lists in `src/data/fashion.ts` include plural Shoes, Socks, Gloves, Bottoms, and Overalls.
 

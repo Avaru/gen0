@@ -306,6 +306,15 @@ h3 {
   border-color: var(--color-signal);
   background: var(--color-subtle);
 }
+button.trigger:where([data-theme='sparkle-on'] *) {
+  min-height: 3.25rem;
+  font-family: var(--sparkle-font-label);
+  font-size: 1.125rem;
+}
+h3:where([data-theme='sparkle-on'] *) {
+  font-family: var(--font-display);
+  font-weight: var(--theme-heading-weight);
+}
 .current {
   color: var(--color-signal);
   font-size: 0.75rem;

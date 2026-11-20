@@ -16,7 +16,7 @@ const mothership = computed(() => theme.value === 'mothership')
     @mouseenter="animationRun++"
     @pointerdown="animationRun++"
   >
-    <span v-if="!symbols && !mothership" class="glitch-layers" aria-hidden="true">
+    <span v-if="theme === 'cyberpunk'" class="glitch-layers" aria-hidden="true">
       <span :key="`hot-${animationRun}`" class="layer layer--hot" aria-hidden="true">gen 0</span>
       <span :key="`signal-${animationRun}`" class="layer layer--signal" aria-hidden="true"
         >gen 0</span
@@ -203,6 +203,16 @@ const mothership = computed(() => theme.value === 'mothership')
   .layer {
     animation: none;
   }
+}
+.brand:where([data-theme='sparkle-on'] *) {
+  color: var(--color-accent);
+  font-size: clamp(2.375rem, 8.5vw, 6.5rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.055em;
+}
+.ink:where([data-theme='sparkle-on'] *) {
+  text-shadow: 0.045em 0.03em var(--sparkle-cyan);
 }
 .brand:where([data-theme='mothership'] *) {
   padding: 0.14em var(--space-3) 0;
