@@ -1,6 +1,7 @@
 import { neverMidnightCategories } from './definitions/never-midnight'
 import { cyberpunkCategories } from './definitions/cyberpunk'
 import { mothershipCategories } from './definitions/mothership'
+import { sparkleOnCategories } from './definitions/sparkle-on'
 import { cyberpunkFlavors, type Flavor } from './options'
 import type { Category } from './categoryTypes'
 import type { Theme } from '@/styles/themes'
@@ -18,6 +19,7 @@ export interface SettingDefinition {
 }
 
 export const neverMidnightEnabled = __NEVER_MIDNIGHT__
+export const sparkleOnEnabled = __SPARKLE_ON__
 
 const cyberpunkSetting = {
   id: 'cyberpunk',
@@ -53,15 +55,27 @@ const mothershipSetting = {
   characterSheet: { label: 'Char sheet', path: '/chars/mothership' },
 } as const satisfies SettingDefinition
 
+const sparkleOnSetting = {
+  id: 'sparkle-on',
+  label: 'Sparkle On',
+  caption: 'Sparkle On name generator',
+  theme: 'cyberpunk',
+  flavors: [],
+  defaultCategory: 'fashion-items',
+  categories: sparkleOnCategories,
+} as const satisfies SettingDefinition
+
 export type SettingId =
   | typeof cyberpunkSetting.id
   | typeof neverMidnightSetting.id
   | typeof mothershipSetting.id
+  | typeof sparkleOnSetting.id
 
 export const settings = [
   cyberpunkSetting,
   mothershipSetting,
   ...(neverMidnightEnabled ? [neverMidnightSetting] : []),
+  ...(sparkleOnEnabled ? [sparkleOnSetting] : []),
 ]
 
 export function getSetting(id?: unknown): SettingDefinition {

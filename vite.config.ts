@@ -19,14 +19,19 @@ function appVersion() {
   }
 }
 
+function settingFlags(mode: string) {
+  const env = loadEnv(mode, fileURLToPath(new URL('.', import.meta.url)), 'SETTING_')
+  return {
+    __NEVER_MIDNIGHT__: JSON.stringify(env.SETTING_NEVER_MIDNIGHT === 'true'),
+    __SPARKLE_ON__: JSON.stringify(env.SETTING_SPARKLE_ON === 'true'),
+  }
+}
+
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => ({
   define: {
     __APP_VERSION__: JSON.stringify(appVersion()),
-    __NEVER_MIDNIGHT__: JSON.stringify(
-      loadEnv(mode, fileURLToPath(new URL('.', import.meta.url)), 'SETTING_')
-        .SETTING_NEVER_MIDNIGHT === 'true',
-    ),
+    ...settingFlags(mode),
   },
   plugins: [vue(), vueDevTools()],
   build: {

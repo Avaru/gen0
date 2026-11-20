@@ -21,3 +21,45 @@ describe('Never Midnight build flag', () => {
     },
   )
 })
+
+describe('Sparkle On build flag', () => {
+  it.each([false, true])(
+    'registers Sparkle On only when the flag is true (%s)',
+    async (enabled) => {
+      vi.stubGlobal('__SPARKLE_ON__', enabled)
+      vi.resetModules()
+      const { settings } = await import('@/generator/settingRegistry')
+      const { availableCategories } = await import('@/generator/categories')
+      const { routes } = await import('@/router')
+
+      expect(settings.some((setting) => setting.id === 'sparkle-on')).toBe(enabled)
+      expect(routes.filter((route) => route.path.startsWith('/sparkle-on'))).toHaveLength(
+        enabled ? 2 : 0,
+      )
+      const generic = availableCategories().map(({ id }) => id)
+      const sparkleOn = availableCategories({ setting: 'sparkle-on' })
+      expect(sparkleOn.map(({ id }) => id)).toEqual(
+        enabled
+          ? [
+              'fashion-items',
+              'designers',
+              'corporations',
+              'gangs',
+              'restaurants',
+              'bars',
+              'food-menu',
+              'shops',
+              'device-data',
+              'mixed',
+            ]
+          : generic,
+      )
+      expect(sparkleOn.find(({ id }) => id === 'mixed')).toMatchObject(
+        enabled
+          ? { label: 'Names', group: 'People' }
+          : { label: 'Mixed', group: 'Names by nationality' },
+      )
+      expect(generic).not.toContain('fashion-items')
+    },
+  )
+})

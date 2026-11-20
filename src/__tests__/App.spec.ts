@@ -14,7 +14,7 @@ import CharacterView from '../views/CharacterView.vue'
 import MothershipCharacterView from '../views/MothershipCharacterView.vue'
 import { encodeMothershipCharacter } from '@/helper/mothershipCharacterLink'
 import { generateMothershipSheet } from '@/patterns/mothership/character'
-import { neverMidnightEnabled } from '@/generator/settingRegistry'
+import { sparkleOnEnabled, neverMidnightEnabled } from '@/generator/settingRegistry'
 import { createTestPinia as createPinia } from './helpers/pinia'
 
 enableAutoUnmount(afterEach)
@@ -819,6 +819,64 @@ describe('name generator interface', () => {
     expect(wrapper.find('[role="alert"]').exists()).toBe(false)
     wrapper.unmount()
   })
+
+  it.runIf(sparkleOnEnabled)(
+    'opens Sparkle On from the Setting picker and restores it from its route',
+    async () => {
+      const { wrapper, router } = await setup('/cyberpunk/shadowrun/runners')
+      await wrapper.get('nav button[aria-haspopup="dialog"]').trigger('click')
+      const settingOption = wrapper.get('[data-setting="sparkle-on"]')
+      expect(settingOption.text()).toBe('Sparkle On')
+      await settingOption.trigger('click')
+      await flushPromises()
+
+      const sparkleOnPath = '/sparkle-on/fashion-items'
+      expect(router.currentRoute.value.path).toBe(sparkleOnPath)
+      expect(wrapper.get('header .caption').text()).toBe('Sparkle On name generator')
+      expect(wrapper.get('nav a[href$="/about"]').attributes('href')).toBe(`${sparkleOnPath}/about`)
+      expect(wrapper.get('#results-heading').text()).toBe('Fashion Items')
+      expect(wrapper.find('input[name="flavor"]').exists()).toBe(false)
+      expect(wrapper.findAll('li strong')).toHaveLength(10)
+      expect(wrapper.get('li .details').text()).toMatch(/^Tier (SSS|SS|S|A|B|C|D)$/)
+      await wrapper.get('.details-toggle input').setValue(false)
+      expect(wrapper.find('li .details').exists()).toBe(false)
+
+      router.back()
+      await flushPromises()
+      expect(router.currentRoute.value.path).toBe('/cyberpunk/shadowrun/runners')
+      router.forward()
+      await flushPromises()
+      expect(router.currentRoute.value.path).toBe(sparkleOnPath)
+
+      const reloaded = await setup(sparkleOnPath)
+      expect(reloaded.wrapper.get('#results-heading').text()).toBe('Fashion Items')
+      expect(reloaded.wrapper.findAll('li strong')).toHaveLength(10)
+      await chooseCategory(reloaded.wrapper, 'mixed')
+      await flushPromises()
+      expect(reloaded.router.currentRoute.value.path).toBe('/sparkle-on/mixed')
+      expect(reloaded.wrapper.get('#results-heading').text()).toBe('Names')
+      expect(reloaded.wrapper.findAll('li strong')).toHaveLength(10)
+      expect(reloaded.wrapper.get('li .secondary').text()).toMatch(/(?:^| · )\w+, \w+$/)
+
+      await reloaded.router.push('/sparkle-on/runners')
+      await flushPromises()
+      expect(reloaded.router.currentRoute.value.path).toBe(sparkleOnPath)
+
+      await chooseCategory(reloaded.wrapper, 'designers')
+      await flushPromises()
+      expect(reloaded.router.currentRoute.value.path).toBe('/sparkle-on/designers')
+      expect(reloaded.wrapper.get('#results-heading').text()).toBe('Designers')
+      expect(reloaded.wrapper.findAll('li strong')).toHaveLength(10)
+      const designerSummary = reloaded.wrapper.get('li .secondary').text()
+      expect(designerSummary).toMatch(/^\w+, \w+$/)
+      const designerDetails = reloaded.wrapper.get('li .details').text()
+      expect(designerDetails).toMatch(/^.+ · .+/)
+      expect(designerDetails).not.toMatch(/Personality: |Twist: /)
+      await reloaded.wrapper.get('.details-toggle input').setValue(false)
+      expect(reloaded.wrapper.find('li .details').exists()).toBe(false)
+      expect(reloaded.wrapper.get('li .secondary').text()).toBe(designerSummary)
+    },
+  )
 
   it('reveals the first name on manual generation only when it is outside the viewport', async () => {
     const { wrapper } = await setup('/?category=german')

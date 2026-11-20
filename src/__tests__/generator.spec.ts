@@ -1,6 +1,7 @@
 import { seedRandom } from './helpers/random'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { generateNames } from '@/generator/categories'
+import { sparkleOnEnabled } from '@/generator/settingRegistry'
 import { flavors, isFlavorEnabled } from '@/generator/options'
 import { load, DATA } from '@/builders/load'
 import { SPECIES, pickSpecies } from '@/patterns/cyberpunk/people/species'
@@ -104,6 +105,37 @@ describe('migrated generator', () => {
       .map((bit) => bit.value)
     expect(knownNames.some((name) => shadowrun.secondary?.includes(name))).toBe(true)
     expect(knownNames.some((name) => generic.secondary?.includes(name))).toBe(false)
+  })
+
+  it.runIf(sparkleOnEnabled)('keeps Sparkle On corporations and their parent names generic', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.45)
+    const options = { corporationSize: CORPORATION_SIZE.A }
+    const generic = generateNames('corporations', 1, options)
+    expect(generic[0]?.secondary).toContain(' of ')
+    expect(
+      generateNames('corporations', 1, {
+        ...options,
+        setting: 'sparkle-on',
+        includeTags: ['shadowrun', 'cyberpunk2020-2077'],
+      }),
+    ).toEqual(generic)
+  })
+
+  it.runIf(sparkleOnEnabled)('keeps the shared food and gang generators generic', () => {
+    for (const category of ['food-menu', 'gangs']) {
+      const baseline = seedRandom()
+      const generic = generateNames(category, 10)
+      baseline.mockRestore()
+
+      const sameDraws = seedRandom()
+      expect(
+        generateNames(category, 10, {
+          setting: 'sparkle-on',
+          includeTags: ['shadowrun', 'cyberpunk2020-2077'],
+        }),
+      ).toEqual(generic)
+      sameDraws.mockRestore()
+    }
   })
 
   it('generates only selected genders and keeps Russian name parts consistent', () => {

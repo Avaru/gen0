@@ -1,5 +1,5 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
-import { neverMidnightEnabled } from '@/generator/settingRegistry'
+import { sparkleOnEnabled, neverMidnightEnabled } from '@/generator/settingRegistry'
 
 export const routes: RouteRecordRaw[] = [
   { path: '/', component: () => import('@/views/GeneratorView.vue') },
@@ -33,6 +33,20 @@ export const routes: RouteRecordRaw[] = [
         {
           path: '/never-midnight/:category?',
           meta: { setting: 'never-midnight' },
+          component: () => import('@/views/GeneratorView.vue'),
+        },
+      ]
+    : []),
+  ...(sparkleOnEnabled
+    ? [
+        {
+          path: '/sparkle-on/:category/about',
+          meta: { setting: 'sparkle-on' },
+          component: () => import('@/views/AboutView.vue'),
+        },
+        {
+          path: '/sparkle-on/:category?',
+          meta: { setting: 'sparkle-on' },
           component: () => import('@/views/GeneratorView.vue'),
         },
       ]

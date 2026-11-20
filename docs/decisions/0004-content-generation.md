@@ -27,4 +27,12 @@ The Address category at `/never-midnight/address` picks an East Berlin street an
 
 The Spells category at `/never-midnight/spells` combines the bc rulebook's concept, expression, and shape tables; “that” shapes have a 50% chance of “never”. Details shows a spell type and source beneath each spell.
 
+## Sparkle On
+
+Sparkle On is the setting and Birka is its city. The setting uses the Generic Cyberpunk theme and offers Fashion Items, Designers, Names, Device data, Corporations, Gangs, Restaurants, Bars, Food menu, and Shops. Shared generators use generic pools, including names for companies and their related companies. Names appears under People at `/sparkle-on/mixed`. It keeps the Mixed generator’s output and adds two distinct fashion attributes below the name.
+
+Fashion Items is the default at `/sparkle-on/fashion-items`. It combines one attribute, one fashion tag from the shared list, and an item chosen by slot. There is a 20% chance of adding a second, distinct tag. Details shows one tier from SSS through D. The saved lists in `src/data/fashion.ts` include plural Shoes, Socks, Gloves, Bottoms, and Overalls.
+
+Designers at `/sparkle-on/designers` show a runner alias and two distinct fashion attributes. Details shows the job and faction together, followed by an unlabeled personality trait and twist. If exclusions leave no personality choices, Details still shows the job, faction, and twist. Each entry in the supplied job, faction, and twist lists is equally likely.
+
 Exact lists, probabilities, and output wording are maintained in data, patterns, and tests. Migration sources and reuse notices remain in [data sources](../data-sources.md) and the linked source documents; excluded content must not be replaced with invented fragments.

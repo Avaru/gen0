@@ -11,6 +11,8 @@ npm ci
 npm run dev
 ```
 
+For local Sparkle On, add `SETTING_SPARKLE_ON=true` to the ignored `.env.local` and restart Vite. Choose **Setting → Sparkle On** to open Fashion Items.
+
 ## Check and build
 
 ```sh
@@ -24,7 +26,7 @@ npm run preview
 
 - [App guide](docs/app.md): usage, code layout, and data sources.
 - [Working instructions](AGENTS.md): contribution rules and required checks.
-- [Local app and bundled data](docs/decisions/0001-local-app-and-data.md): project scope, data ownership, and enabling Never Midnight.
+- [Local app and bundled data](docs/decisions/0001-local-app-and-data.md): project scope, data ownership, and enabling optional settings.
 - [Interface and navigation](docs/decisions/0002-interface-and-navigation.md): routes, themes, accessibility, and portrait prompts.
 - [Personal names and regional mixes](docs/decisions/0003-personal-names-and-regional-mixes.md): naming traditions and composition.
 - [Content generation](docs/decisions/0004-content-generation.md): setting-specific generator behavior.

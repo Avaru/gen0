@@ -1,6 +1,3 @@
-// TODO: Restore the Birka flavor and Fashion Items category later using these saved lists.
-// Intentionally kept for that planned feature; currently unused by the generator.
-
 export const fashionAttributes = ['sexy', 'warm', 'cool', 'elegant', 'lively', 'cute'] as const
 
 // One shared pool; the original odd/even grouping does not affect selection.
