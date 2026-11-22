@@ -30,6 +30,8 @@ const router = useRouter()
 const sourceResult = ref<Generated>()
 const error = ref('')
 const busy = ref(false)
+const announcement = ref('')
+const appendCount = 20
 let request = 0
 onBeforeUnmount(() => {
   request++
@@ -59,12 +61,13 @@ async function generate(append = false, revealFirstName = false) {
   const current = ++request
   busy.value = true
   error.value = ''
+  announcement.value = ''
   const selection = settings.value
   try {
     // Flush the busy state before local calculation.
     await nextTick()
     if (current !== request) return
-    const generated = generateNames(selection.category, append ? 20 : 10, {
+    const generated = generateNames(selection.category, append ? appendCount : 10, {
       setting: selection.setting,
       flavor: selection.flavor,
       genders: selection.gender,
@@ -72,6 +75,9 @@ async function generate(append = false, revealFirstName = false) {
     })
     if (current === request) {
       results.value = append ? [...results.value, ...generated] : generated
+      announcement.value = append
+        ? `${generated.length} more results loaded, ${results.value.length} total.`
+        : 'Names updated.'
       if (revealFirstName && generated.length) {
         await nextTick()
         if (current === request) {
@@ -121,6 +127,8 @@ async function openMothershipDetails(result: Generated) {
       ref="resultList"
       :results="results"
       :busy="busy"
+      :append-count="appendCount"
+      :announcement="announcement"
       :label="category?.label ?? 'Generated names'"
       :category="settings.category"
       :setting="settings.setting"

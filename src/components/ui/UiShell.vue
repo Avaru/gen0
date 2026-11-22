@@ -32,6 +32,7 @@ function selectSetting(id: string) {
   void router.push({ path: settingsPath(next), query: settingsQuery(next) })
 }
 const main = useTemplateRef<HTMLElement>('main')
+const sheetHeading = useTemplateRef<HTMLHeadingElement>('sheet-heading')
 const isAbout = computed(() => route.matched.some((record) => record.path.endsWith('/about')))
 const isCharacter = computed(() =>
   route.matched.some((record) => record.meta.characterSheet || record.path === '/chars/cbrpnk'),
@@ -47,9 +48,21 @@ watch(
         : records.some((record) => record.meta.characterSheet || record.path === '/chars/cbrpnk')
           ? 'char'
           : 'generator'
-    if (!previous.length || pageKind(matched) === pageKind(previous)) return
+    const next = pageKind(matched)
+    const changedSheet =
+      next === 'char' && matched[matched.length - 1] !== previous[previous.length - 1]
+    if (!previous.length || (next === pageKind(previous) && !changedSheet)) return
     await nextTick()
-    main.value?.focus({ preventScroll: true })
+    const heading = sheetHeading.value
+    if (next === 'char' && heading) {
+      const { top, bottom } = heading.getBoundingClientRect()
+      if (top < 0 || bottom > window.innerHeight) {
+        window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+      }
+      heading.focus({ preventScroll: true })
+    } else {
+      main.value?.focus({ preventScroll: true })
+    }
   },
 )
 async function navigateFromMenu(
@@ -128,7 +141,7 @@ const aboutNavigation = computed(() => ({
       </div>
       <template v-else>
         <UiBrandTitle />
-        <h1 v-if="isCharacter" class="caption">
+        <h1 v-if="isCharacter" ref="sheet-heading" class="caption" tabindex="-1">
           {{ setting.label === 'Cyberpunk' ? 'CBR+PNK' : setting.label }}
           <span class="caption-line">{{
             setting.id === 'cyberpunk'

@@ -243,7 +243,7 @@ describe('name generator interface', () => {
   })
 
   it('confirms Mothership reset before clearing the saved sheet and URL', async () => {
-    const { wrapper, router } = await setup('/chars/mothership')
+    const { wrapper, router } = await setup('/chars/mothership', document.body)
     const button = (label: string) =>
       wrapper.findAll('.sheet-toolbar button').find((button) => button.text() === label)!
     expect(button('Reset')).toBeUndefined()
@@ -271,6 +271,7 @@ describe('name generator interface', () => {
     expect(JSON.parse(localStorage.getItem('gen0.character.mothership')!)).toEqual(reset)
     expect(button('Reset')).toBeUndefined()
     expect(button('Generate')).toBeDefined()
+    expect(document.activeElement).toBe(button('Generate').element)
     const restored = await setup(router.currentRoute.value.fullPath)
     expect((restored.wrapper.get('#ms-name').element as HTMLInputElement).value).toBe('')
   })
@@ -438,15 +439,17 @@ describe('name generator interface', () => {
       expect(modal.get('.appearance-portrait img').attributes('src')).toMatch(/\/121\.jpg/)
 
       const savedLink = router.currentRoute.value.fullPath
-      const restored = await setup(savedLink)
+      const restored = await setup(savedLink, document.body)
       await flushPromises()
       const restoredModal = restored.wrapper.get('#mothership-character-sheet')
       expect(restoredModal.get('.appearance-portrait img').attributes('src')).toMatch(/\/121\.jpg/)
-      const remove = restoredModal.get('button[aria-label="Remove image"]')
+      const remove = restoredModal.get<HTMLButtonElement>('button[aria-label="Remove image"]')
       expect(remove.text()).toBe('')
       expect(remove.find('svg').exists()).toBe(true)
+      remove.element.focus()
       await remove.trigger('click')
       await flushPromises()
+      expect(document.activeElement).toBe(restoredModal.get('button[aria-label="Image"]').element)
       expect(restoredModal.find('.appearance-portrait').exists()).toBe(false)
       expect((restoredModal.get('#ms-appearance').element as HTMLTextAreaElement).value).toBe(
         appearance,
@@ -607,7 +610,7 @@ describe('name generator interface', () => {
     },
   )
 
-  it('scrolls to the top only for top-menu navigation', async () => {
+  it('scrolls to the top for top-menu navigation without scrolling for category changes', async () => {
     const { wrapper, router } = await setup('/cyberpunk/generic/german', document.body)
     const focus = vi.spyOn(wrapper.get('main').element as HTMLElement, 'focus')
     try {
@@ -679,7 +682,7 @@ describe('name generator interface', () => {
       await flushPromises()
       expect(router.currentRoute.value.path).toBe('/chars/cbrpnk')
       expect(wrapper.get('[data-theme]').attributes('data-theme')).toBe('cyberpunk')
-      expect(document.activeElement).toBe(wrapper.get('main').element)
+      expect(document.activeElement).toBe(wrapper.get('header h1').element)
       const rating = '[aria-label="Aggressive rating 2"]'
       await wrapper.get(rating).setValue(true)
       await wrapper.get('nav a[href$="/runners/about"]').trigger('click')
@@ -775,6 +778,25 @@ describe('name generator interface', () => {
       wrapper.unmount()
     }
   })
+
+  it.each([
+    ['/cyberpunk/generic/runners', 'Open in character sheet'],
+    ['/mothership/generic', 'Open detailed character sheet'],
+  ])('reveals and focuses the sheet heading when opening a result from %s', async (url, title) => {
+    const { wrapper } = await setup(url, document.body)
+    const bounds = vi
+      .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+      .mockReturnValue(new DOMRect(0, -200, 200, 30))
+    try {
+      await wrapper.findAll(`li button[title="${title}"]`)[7]!.trigger('click')
+      await flushPromises()
+      expect(scrollTo).toHaveBeenCalledExactlyOnceWith({ top: 0, left: 0, behavior: 'instant' })
+      expect(document.activeElement).toBe(wrapper.get('header h1').element)
+    } finally {
+      bounds.mockRestore()
+      wrapper.unmount()
+    }
+  })
   it('restores path settings and query options on direct links and fresh app loads', async () => {
     const url = '/cyberpunk/shadowrun/german?gender=f&flavor=cyberpunk&category=corporations'
     const { wrapper, router } = await setup(url)
@@ -831,31 +853,16 @@ describe('name generator interface', () => {
       await vi.dynamicImportSettled()
       await flushPromises()
 
-      const sparkleOnPath = '/sparkle-on/fashion-items'
+      const sparkleOnPath = '/sparkle-on/designers'
       expect(router.currentRoute.value.path).toBe(sparkleOnPath)
       expect(wrapper.get('.shell').attributes('data-theme')).toBe('sparkle-on')
       expect(wrapper.get('.sparkle-masthead .ink').text()).toBe('gen 0')
       expect(wrapper.get('.sparkle-masthead .caption').text()).toContain('Sparkle On')
       expect(wrapper.find('nav a[href^="/chars"]').exists()).toBe(false)
       expect(wrapper.get('nav a[href$="/about"]').attributes('href')).toBe(`${sparkleOnPath}/about`)
-      expect(wrapper.get('#results-heading').text()).toBe('Fashion Items')
+      expect(wrapper.get('#results-heading').text()).toBe('Designers')
       expect(wrapper.find('input[name="flavor"]').exists()).toBe(false)
       expect(wrapper.findAll('li strong')).toHaveLength(10)
-      for (const row of wrapper.findAll('.result-row')) {
-        const tier = row.get('.details').text()
-        expect(tier).toMatch(/^Tier (SSS|SS|S|A|B|C|D)$/)
-        const attributes = row.get('.secondary .fashion-attributes')
-        const entries = attributes.findAll('li')
-        expect(entries).toHaveLength(tier === 'Tier SSS' ? 2 : 1)
-        for (const entry of entries) {
-          expect(entry.get('span').text()).toMatch(/^(Sexy|Warm|Cool|Elegant|Lively|Cute)$/)
-          expect(entry.get('img').attributes('alt')).toBe('')
-        }
-      }
-      const itemIcons = wrapper.findAll('.fashion-attributes img').length
-      await wrapper.get('.details-toggle input').setValue(false)
-      expect(wrapper.find('li .details').exists()).toBe(false)
-      expect(wrapper.findAll('.fashion-attributes img')).toHaveLength(itemIcons)
 
       router.back()
       await flushPromises()
@@ -873,9 +880,30 @@ describe('name generator interface', () => {
       expect(wrapper.get('article h1').text()).toBe('About gen 0')
       expect(wrapper.find('[aria-label="soulless corp mode"]').exists()).toBe(false)
 
-      const reloaded = await setup(sparkleOnPath)
+      const reloaded = await setup('/sparkle-on')
+      expect(reloaded.router.currentRoute.value.path).toBe(sparkleOnPath)
+      expect(reloaded.wrapper.get('#results-heading').text()).toBe('Designers')
+      await chooseCategory(reloaded.wrapper, 'fashion-items')
+      await flushPromises()
+      expect(reloaded.router.currentRoute.value.path).toBe('/sparkle-on/fashion-items')
       expect(reloaded.wrapper.get('#results-heading').text()).toBe('Fashion Items')
       expect(reloaded.wrapper.findAll('li strong')).toHaveLength(10)
+      for (const row of reloaded.wrapper.findAll('.result-row')) {
+        const tier = row.get('.details').text()
+        expect(tier).toMatch(/^Tier (SSS|SS|S|A|B|C|D)$/)
+        const attributes = row.get('.secondary .fashion-attributes')
+        const entries = attributes.findAll('li')
+        expect(entries).toHaveLength(tier === 'Tier SSS' ? 2 : 1)
+        for (const entry of entries) {
+          expect(entry.get('span').text()).toMatch(/^(Sexy|Warm|Cool|Elegant|Lively|Cute)$/)
+          expect(entry.get('img').attributes('alt')).toBe('')
+        }
+      }
+      const itemIcons = reloaded.wrapper.findAll('.fashion-attributes img').length
+      await reloaded.wrapper.get('.details-toggle input').setValue(false)
+      expect(reloaded.wrapper.find('li .details').exists()).toBe(false)
+      expect(reloaded.wrapper.findAll('.fashion-attributes img')).toHaveLength(itemIcons)
+      await reloaded.wrapper.get('.details-toggle input').setValue(true)
       const mixedRandom = vi.spyOn(Math, 'random').mockReturnValue(0.75)
       await chooseCategory(reloaded.wrapper, 'mixed')
       await vi.dynamicImportSettled()
@@ -905,9 +933,6 @@ describe('name generator interface', () => {
       await flushPromises()
       expect(reloaded.router.currentRoute.value.fullPath).toBe(sparkleOnPath)
 
-      await chooseCategory(reloaded.wrapper, 'designers')
-      await flushPromises()
-      expect(reloaded.router.currentRoute.value.path).toBe('/sparkle-on/designers')
       expect(reloaded.wrapper.get('#results-heading').text()).toBe('Designers')
       expect(reloaded.wrapper.findAll('li strong')).toHaveLength(10)
       const designerAttributes = reloaded.wrapper.get('.fashion-attributes')
@@ -1035,6 +1060,21 @@ describe('name generator interface', () => {
       height.mockRestore()
       position.mockRestore()
     }
+  })
+
+  it('loads one batch on request, keeps focus, and announces the new total outside the busy panel', async () => {
+    const { wrapper } = await setup('/cyberpunk/generic/german', document.body)
+    const button = wrapper.get<HTMLButtonElement>('button[aria-controls="generated-results"]')
+    expect(button.text()).toBe('Load 20 more')
+    button.element.focus()
+    await button.trigger('click')
+    await flushPromises()
+    expect(wrapper.findAll('#generated-results > li')).toHaveLength(30)
+    expect(document.activeElement).toBe(button.element)
+    const status = wrapper.get('main [role="status"]')
+    expect(status.element.closest('[aria-busy]')).toBeNull()
+    expect(status.text()).toBe('20 more results loaded, 30 total.')
+    expect(scrollTo).not.toHaveBeenCalled()
   })
 
   it('opens About and returns with the selected settings and theme, including a direct link', async () => {

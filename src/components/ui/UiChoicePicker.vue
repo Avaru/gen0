@@ -52,10 +52,14 @@ async function open() {
 function close() {
   dialog.value?.close()
 }
+function focus(options?: FocusOptions) {
+  const button = trigger.value ?? actionTrigger.value
+  button?.focus(options)
+}
+defineExpose({ focus })
 function closed() {
   opened.value = false
-  const button = trigger.value ?? (actionTrigger.value?.$el as HTMLButtonElement | undefined)
-  button?.focus({ preventScroll: true })
+  focus({ preventScroll: true })
   if (chosen !== undefined) {
     emit('update:modelValue', chosen)
     chosen = undefined

@@ -19,7 +19,7 @@ mockDialog()
 enableAutoUnmount(afterEach)
 beforeEach(() => localStorage.clear())
 
-async function page(token?: string) {
+async function page(token?: string, attachTo?: HTMLElement) {
   const pinia = createTestPinia()
   const store = useNeverMidnightCharacterStore(pinia)
   const router = createRouter({
@@ -30,7 +30,10 @@ async function page(token?: string) {
     ],
   })
   await router.push({ path: '/chars/never-midnight', query: token ? { char: token } : {} })
-  const wrapper = mount(NeverMidnightCharacterView, { global: { plugins: [pinia, router] } })
+  const wrapper = mount(NeverMidnightCharacterView, {
+    attachTo,
+    global: { plugins: [pinia, router] },
+  })
   await flushPromises()
   return { wrapper, store, router }
 }
@@ -67,7 +70,7 @@ describe('Never Midnight student sheet', () => {
   })
 
   it('starts every rating at 1, edits fields, adds/removes entries and confirms reset', async () => {
-    const { wrapper, store } = await page()
+    const { wrapper, store } = await page(undefined, document.body)
     expect(wrapper.findAll('input[type=radio]:checked')).toHaveLength(9)
     expect(
       wrapper
@@ -104,16 +107,16 @@ describe('Never Midnight student sheet', () => {
     expect(store.sheet.sacrifices[0]?.value).toBe(3)
     await wrapper.get('[aria-label="Remove sacrifice 1"]').trigger('click')
     expect(store.sheet.sacrifices).toEqual([])
-    await wrapper
-      .findAll('button')
-      .find((button) => button.text() === 'Banish')!
-      .trigger('click')
+    const button = (text: string) => wrapper.findAll('button').find((item) => item.text() === text)!
+    await button('Banish').trigger('click')
     expect(store.sheet.student.name).toBe('Änne')
     expect(wrapper.find('.reset-actions').text()).toBe('YesNo')
-    await wrapper
-      .findAll('button')
-      .find((button) => button.text() === 'Yes')!
-      .trigger('click')
+    expect(document.activeElement).toBe(button('No').element)
+    await button('No').trigger('click')
+    expect(document.activeElement).toBe(button('Banish').element)
+    await button('Banish').trigger('click')
+    await button('Yes').trigger('click')
+    expect(document.activeElement).toBe(wrapper.get('#student-summon').element)
     expect(store.sheet).toEqual(createStudentSheet())
   })
 

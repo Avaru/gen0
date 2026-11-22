@@ -178,14 +178,6 @@ function updateAmount(key: 'credits' | 'armorPoints', event: Event) {
                       @click="rollPortrait"
                     />
                     <UiButton
-                      v-if="portraitUrl"
-                      appearance="icon"
-                      icon="close"
-                      aria-label="Remove image"
-                      title="Remove image"
-                      @click="removePortrait"
-                    />
-                    <UiButton
                       v-if="!portraitUrl"
                       appearance="icon"
                       icon="reroll"
@@ -194,12 +186,11 @@ function updateAmount(key: 'credits' | 'armorPoints', event: Event) {
                       @click="emit('reroll', 'appearance')"
                     />
                     <UiButton
-                      v-if="!portraitUrl"
                       appearance="icon"
-                      icon="portrait"
-                      aria-label="Image"
-                      title="Image"
-                      @click="rollPortrait"
+                      :icon="portraitUrl ? 'close' : 'portrait'"
+                      :aria-label="portraitUrl ? 'Remove image' : 'Image'"
+                      :title="portraitUrl ? 'Remove image' : 'Image'"
+                      @click="portraitUrl ? removePortrait() : rollPortrait()"
                     />
                   </div>
                 </div>

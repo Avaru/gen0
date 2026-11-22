@@ -3,7 +3,7 @@ import { usePreferencesStore } from '@/stores/preferences'
 const preferences = usePreferencesStore()
 import UiSheetField from './UiSheetField.vue'
 import UiSheetCard from './UiSheetCard.vue'
-import { ref, watch } from 'vue'
+import { nextTick, ref, useTemplateRef, watch } from 'vue'
 import { cbrPnkCatalogue } from '@/data/characters/cbr-pnk'
 import {
   cbrPnkAngles,
@@ -77,6 +77,7 @@ function copyImagePrompt() {
   return copy(runnerImagePrompt(runner.value))
 }
 const confirmingReset = ref(false)
+const archetypePicker = useTemplateRef<InstanceType<typeof UiChoicePicker>>('archetype-picker')
 const bitRandom = ref(false)
 watch(
   () => props.canReset,
@@ -86,10 +87,12 @@ watch(
 )
 const emit = defineEmits<{ reset: []; applyArchetype: [bitRandom: boolean] }>()
 
-function reset() {
+async function reset() {
   confirmingReset.value = false
   emit('reset')
   error.value = ''
+  await nextTick()
+  archetypePicker.value?.focus()
 }
 
 function generate(archetypeId: string) {
@@ -141,6 +144,7 @@ function regenerate(field: 'alias' | 'description') {
       <div class="actions">
         <UiChoicePicker
           v-if="!confirmingReset"
+          ref="archetype-picker"
           :searchable="false"
           :show-selection="false"
           trigger-id="runner-generate"

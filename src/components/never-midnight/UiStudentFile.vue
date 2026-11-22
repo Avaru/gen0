@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
 import type { StudentSheet } from '@/data/characters/never-midnight'
 import { givenNameGenders } from '@/generator/options'
 import { neverMidnightNameCategories as neverMidnightCategories } from '@/generator/definitions/never-midnight'
@@ -16,6 +16,9 @@ const emit = defineEmits<{
   generate: [category: string, field?: 'name' | 'description']
 }>()
 const confirmingReset = ref(false)
+const banishButton = useTemplateRef<InstanceType<typeof UiButton>>('banish')
+const cancelButton = useTemplateRef<InstanceType<typeof UiButton>>('cancel')
+const summonPicker = useTemplateRef<InstanceType<typeof UiChoicePicker>>('summon')
 const selectedGenders = computed({
   get: () => sheet.value.genders ?? [...givenNameGenders],
   set: (genders) => {
@@ -41,9 +44,17 @@ function generate(category: string, field?: 'name' | 'description') {
   confirmingReset.value = false
   emit('generate', category, field)
 }
-function reset() {
+async function confirmReset(confirm: boolean) {
+  confirmingReset.value = confirm
+  await nextTick()
+  if (confirm) cancelButton.value?.focus()
+  else banishButton.value?.focus()
+}
+async function reset() {
   confirmingReset.value = false
   emit('reset')
+  await nextTick()
+  summonPicker.value?.focus()
 }
 </script>
 
@@ -53,12 +64,14 @@ function reset() {
       <div v-if="!confirmingReset" class="student-actions">
         <UiButton
           v-if="!locked && canReset"
+          ref="banish"
           variant="destructive-secondary"
-          @click="confirmingReset = true"
+          @click="confirmReset(true)"
           >Banish</UiButton
         >
         <UiChoicePicker
           v-if="!locked"
+          ref="summon"
           trigger-id="student-summon"
           trigger-label="Summon"
           :show-selection="false"
@@ -107,7 +120,7 @@ function reset() {
       </div>
       <div v-else class="reset-actions">
         <UiButton variant="destructive" @click="reset">Yes</UiButton>
-        <UiButton variant="secondary" @click="confirmingReset = false">No</UiButton>
+        <UiButton ref="cancel" variant="secondary" @click="confirmReset(false)">No</UiButton>
       </div>
     </template>
     <p v-if="generationError" role="alert">{{ generationError }}</p>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Comment, Fragment, Text, inject, ref, useSlots, type VNode } from 'vue'
+import { Comment, Fragment, Text, inject, ref, useSlots, useTemplateRef, type VNode } from 'vue'
 import { themeKey } from '@/styles/themes'
 import UiSymbolText from './UiSymbolText.vue'
 import UiIcon from './UiIcon.vue'
@@ -7,6 +7,12 @@ import UiIcon from './UiIcon.vue'
 const theme = inject(themeKey, ref('cyberpunk'))
 const interaction = ref(0)
 const slots = useSlots()
+const button = useTemplateRef<HTMLButtonElement>('button')
+defineExpose({
+  focus(options?: FocusOptions) {
+    button.value?.focus(options)
+  },
+})
 const props = withDefaults(
   defineProps<{
     type?: 'button' | 'submit'
@@ -50,6 +56,7 @@ function interact() {
 </script>
 <template>
   <button
+    ref="button"
     class="ui-button"
     @mouseenter="interact"
     @pointerdown="interact"

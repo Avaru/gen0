@@ -15,6 +15,8 @@ const preferences = usePreferencesStore()
 const props = defineProps<{
   results: Generated[]
   busy: boolean
+  appendCount?: number
+  announcement?: string
   label: string
   setting?: string
   category?: string
@@ -86,6 +88,9 @@ defineExpose({
 })
 </script>
 <template>
+  <p class="status" role="status" aria-atomic="true">
+    {{ busy ? 'Generating names…' : (announcement ?? (results.length ? 'Names updated.' : '')) }}
+  </p>
   <UiGeneratorPanel aria-labelledby="results-heading" :aria-busy="busy">
     <div class="heading">
       <h1 id="results-heading" class="generator-heading">{{ label }}</h1>
@@ -100,11 +105,18 @@ defineExpose({
     <p v-if="pendingPools?.length">
       Some name pools are still TODO: {{ pendingPools.join(', ') }}.
     </p>
-    <p class="status" role="status" aria-atomic="true">
-      {{ busy ? 'Generating names…' : results.length ? 'Names updated.' : '' }}
-    </p>
     <p v-if="error" class="error" role="alert">{{ error }}</p>
-    <ol v-if="results.length" ref="list" role="list">
+    <UiButton
+      v-if="appendCount && results.length"
+      class="load-more"
+      variant="secondary"
+      aria-controls="generated-results"
+      :aria-disabled="busy"
+      @click="!busy && $emit('more')"
+    >
+      Load {{ appendCount }} more
+    </UiButton>
+    <ol v-if="results.length" id="generated-results" ref="list" role="list">
       <UiResultRow
         v-for="(result, index) in results"
         :key="index"
@@ -147,7 +159,8 @@ defineExpose({
   </UiGeneratorPanel>
 </template>
 <style scoped>
-.status {
+.status,
+.load-more:not(:focus) {
   position: absolute;
   width: 1px;
   height: 1px;

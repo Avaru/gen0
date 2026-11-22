@@ -42,14 +42,20 @@ img {
   flex: none;
   margin-inline: -0.25rem var(--fashion-icon-label-offset, -0.25rem);
 }
+li:first-child img {
+  margin-inline-start: var(--fashion-icon-leading-offset, -4px);
+}
 [data-attribute='cool'] {
+  --fashion-icon-leading-offset: -9px;
   color: #075a88;
 }
 [data-attribute='cute'] {
+  --fashion-icon-leading-offset: -6px;
   color: #9d263e;
 }
 [data-attribute='elegant'] {
   --fashion-icon-label-offset: -7px;
+  --fashion-icon-leading-offset: -10px;
   color: #285e20;
 }
 [data-attribute='lively'] {
@@ -58,9 +64,11 @@ img {
 }
 [data-attribute='sexy'] {
   --fashion-icon-label-offset: -9px;
+  --fashion-icon-leading-offset: -11px;
   color: #4f4b53;
 }
 [data-attribute='warm'] {
+  --fashion-icon-leading-offset: -6px;
   color: #632485;
 }
 </style>

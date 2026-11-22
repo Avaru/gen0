@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { nextTick, ref, useTemplateRef, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useMothershipCharacterStore } from '@/stores/mothershipCharacter'
 import UiButton from '@/components/ui/UiButton.vue'
@@ -7,6 +7,7 @@ import UiButton from '@/components/ui/UiButton.vue'
 const character = useMothershipCharacterStore()
 const { hasContent } = storeToRefs(character)
 const confirmingReset = ref(false)
+const generateButton = useTemplateRef<InstanceType<typeof UiButton>>('generate-button')
 watch(hasContent, (canReset) => {
   if (!canReset) confirmingReset.value = false
 })
@@ -14,9 +15,11 @@ function generate() {
   confirmingReset.value = false
   character.generate()
 }
-function reset() {
+async function reset() {
   confirmingReset.value = false
   character.reset()
+  await nextTick()
+  generateButton.value?.focus()
 }
 function printSheet() {
   window.print()
@@ -25,7 +28,7 @@ function printSheet() {
 
 <template>
   <div class="sheet-toolbar">
-    <UiButton v-if="!confirmingReset" @click="generate">Generate</UiButton>
+    <UiButton v-if="!confirmingReset" ref="generate-button" @click="generate">Generate</UiButton>
     <UiButton v-if="hasContent && confirmingReset" variant="destructive" @click="reset"
       >really?</UiButton
     >

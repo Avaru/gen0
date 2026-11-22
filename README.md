@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-For local Sparkle On, add `SETTING_SPARKLE_ON=true` to the ignored `.env.local` and restart Vite. Choose **Setting → Sparkle On** to open Fashion Items.
+For local Sparkle On, add `SETTING_SPARKLE_ON=true` to the ignored `.env.local` and restart Vite. Choose **Setting → Sparkle On** to open Designers.
 
 ## Check and build
 

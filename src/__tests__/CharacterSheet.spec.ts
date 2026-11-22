@@ -330,7 +330,7 @@ describe('editable CBR+PNK sheet', () => {
 
   it('clears every sheet field and saves blank defaults only after confirming Reset', async () => {
     const pinia = createPinia()
-    const wrapper = mount(CharacterView, { global: { plugins: [pinia] } })
+    const wrapper = mount(CharacterView, { attachTo: document.body, global: { plugins: [pinia] } })
     const store = useCharacterStore(pinia)
     const blank = JSON.parse(JSON.stringify(store.sheet))
     const button = (text: string) =>
@@ -372,6 +372,7 @@ describe('editable CBR+PNK sheet', () => {
     ).toEqual(['really?', 'nah.'])
     expect(button('really?').classes()).toContain('destructive')
     await button('really?').trigger('click')
+    expect(document.activeElement).toBe(wrapper.get('#runner-generate').element)
     expect(store.sheet).toEqual(blank)
     expect(JSON.parse(localStorage.getItem('gen0.character')!)).toEqual(blank)
     expect(wrapper.find('#runner-archetype').exists()).toBe(false)

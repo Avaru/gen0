@@ -61,7 +61,7 @@ const sparkleOnSetting = {
   caption: 'Name generator',
   theme: 'sparkle-on',
   flavors: [],
-  defaultCategory: 'fashion-items',
+  defaultCategory: 'designers',
   categories: sparkleOnCategories,
 } as const satisfies SettingDefinition
 
