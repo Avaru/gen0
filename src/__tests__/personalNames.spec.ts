@@ -21,6 +21,19 @@ describe('personal name forms', () => {
     expect(nationalName).toHaveBeenCalledWith(expect.any(String), genus, undefined, options)
   })
 
+  it('passes selected name forms to nested full and given names', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.99)
+    const nationalName = vi.spyOn(nameParts, 'nationalName').mockReturnValue('Test Name')
+    const options = { genders: [GENUS.F], genus: GENUS.M } as const
+    const get = vi.spyOn(namePools.getNamePools(options), 'get')
+
+    expect(genericName(options, false)).toBe('Test Name')
+    expect(nationalName).toHaveBeenCalledWith(expect.any(String), GENUS.F, undefined, options)
+
+    givenName(options)
+    expect(get).toHaveBeenLastCalledWith(undefined, 'given', GENUS.F)
+  })
+
   it.each([
     [0, 'Feminine'],
     [0.5 - Number.EPSILON, 'Feminine'],

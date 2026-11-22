@@ -1,10 +1,10 @@
-.icon-feedback:where([data-theme='cyberpunk'] *).pulse-a {
+.ui-button.icon-feedback:where([data-theme='cyberpunk'] *).pulse-a {
   animation: icon-pulse-a 550ms steps(1, end);
 }
-.icon-feedback:where([data-theme='cyberpunk'] *).pulse-b {
+.ui-button.icon-feedback:where([data-theme='cyberpunk'] *).pulse-b {
   animation: icon-pulse-b 550ms steps(1, end);
 }
-.icon-feedback:where([data-theme='cyberpunk'] *):active:enabled {
+.ui-button.icon-feedback:where([data-theme='cyberpunk'] *):active:enabled {
   animation: icon-pulse-a 550ms steps(1, end);
 }
 @keyframes icon-pulse-a {
@@ -99,32 +99,32 @@
   }
 }
 @media screen and (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .icon-feedback:where([data-theme='cyberpunk'] *):hover:enabled .button-text {
+  .ui-button.icon-feedback:where([data-theme='cyberpunk'] *):hover:enabled .button-text {
     animation: icon-hover-glitch 240ms steps(1, end);
   }
 }
 @media screen {
-  .primary:where([data-theme='cyberpunk'] *) {
+  .ui-button.primary:where([data-theme='cyberpunk'] *) {
     overflow: hidden;
   }
 }
 @media screen and (prefers-reduced-motion: no-preference) {
-  .icon-feedback:where([data-theme='cyberpunk'] *):active:enabled .button-text {
+  .ui-button.icon-feedback:where([data-theme='cyberpunk'] *):active:enabled .button-text {
     animation: icon-hover-glitch 240ms steps(1, end);
   }
-  .primary:where([data-theme='cyberpunk'] *):active:enabled .button-text {
+  .ui-button.primary:where([data-theme='cyberpunk'] *):active:enabled .button-text {
     transform: translateX(3px) scale(1.15, 0.9);
     animation: hover-text-glitch 240ms steps(1, end);
   }
-  .primary:where([data-theme='cyberpunk'] *):active:enabled::before {
+  .ui-button.primary:where([data-theme='cyberpunk'] *):active:enabled::before {
     animation: hover-noise-glitch 240ms steps(1, end);
   }
-  .primary:where([data-theme='cyberpunk'] *) .button-text {
+  .ui-button.primary:where([data-theme='cyberpunk'] *) .button-text {
     position: relative;
     z-index: 1;
     transition: transform 60ms ease-out;
   }
-  .primary:where([data-theme='cyberpunk'] *)::before {
+  .ui-button.primary:where([data-theme='cyberpunk'] *)::before {
     content: '';
     position: absolute;
     inset: 0;
@@ -143,11 +143,11 @@
       17px 13px;
   }
   @media (hover: hover) {
-    .primary:where([data-theme='cyberpunk'] *):hover:enabled .button-text {
+    .ui-button.primary:where([data-theme='cyberpunk'] *):hover:enabled .button-text {
       transform: translateX(3px) scale(1.15, 0.9);
       animation: hover-text-glitch 240ms steps(1, end);
     }
-    .primary:where([data-theme='cyberpunk'] *):hover:enabled::before {
+    .ui-button.primary:where([data-theme='cyberpunk'] *):hover:enabled::before {
       animation: hover-noise-glitch 240ms steps(1, end);
     }
   }

@@ -1,4 +1,5 @@
-@import url('https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Rubik+Mono+One&family=Special+Elite&display=swap');
+@import './never-midnight-button.css';
+@import './never-midnight-panel.css';
 
 /* Bureaucratic paper caught inside a ritual. */
 :root:has([data-theme='never-midnight']) {
@@ -87,9 +88,7 @@
   --color-on-page: #d8d9cd;
   --color-link-background: #fafaf7;
   --color-primary-hover: #363636;
-  --theme-check-shape: polygon(0 0, 100% 0, 100% 100%, 0 100%);
   --theme-panel-shadow: 2px 3px 0 #bab39b, 3px 4px 0 #171911, 6px 7px 0 #08080880;
-  --theme-panel-fill: var(--color-surface);
   --theme-panel-border-width: 1px;
   --theme-panel-rule-width: 1px;
   --theme-header-rule-width: 6px;
@@ -102,7 +101,6 @@
     #b9b49a 100%
   );
   --theme-heading-weight: 900;
-  --theme-name-color: var(--color-text);
   --theme-name-weight: 900;
   --theme-heading-slant: 0deg;
   --theme-heading-shadow: none;

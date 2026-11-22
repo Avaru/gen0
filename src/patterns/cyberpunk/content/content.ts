@@ -95,7 +95,9 @@ export function deviceContents(options: GenerationOptions = {}): Generated {
         subject.tags.includes('people') && p(0.5)
           ? givenName({
               ...options,
-              genus: subject.genus === 'm' || subject.genus === 'f' ? subject.genus : undefined,
+              ...(subject.genus === 'm' || subject.genus === 'f'
+                ? { genders: undefined, genus: subject.genus }
+                : {}),
             })
           : undefined
       return {

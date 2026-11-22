@@ -93,44 +93,32 @@ export function nationalName(
     )
   const given = partPool(givenNation, 'given', genus, options)
   const rule: NameRule = namingTraditions[nation].rule
+  const alias = nickname ? [`'${nickname}'`] : []
   if (rule.kind === 'tamil') {
     // Expand the father's name instead of forcing an abbreviated initial.
     const personalName = given.take().value
     const father = partPool(nation, 'given', GENUS.M, options, personalName).take().value
-    const parts = [father, personalName]
-    if (nickname) parts.push(`'${nickname}'`)
-    return parts.join(' ')
+    return [father, personalName, ...alias].join(' ')
   }
   const family = partPool(nation, 'family', genus, options)
-  const westernRule = rule.kind === 'western' ? rule : undefined
   if (rule.kind === 'surname-first') {
-    const parts = [family.take().value, given.take().value]
-    if (nickname) parts.push(`'${nickname}'`)
-    return parts.join(' ')
+    return [family.take().value, given.take().value, ...alias].join(' ')
   }
   const parts = [given.take().value]
   // Adjustable display variation; these are not measured population frequencies.
-  if (rule.kind === 'russian') {
-    if (p(rule.patronymic)) parts.push(russianPatronymic(genus, undefined, options))
-  } else if (rule.kind === 'polish' || rule.kind === 'greek') {
-    if (p(rule.secondGiven)) parts.push(given.take().value)
-  } else if (rule.kind === 'spanish') {
-    if (p(rule.secondGiven)) parts.push(given.take().value)
-  } else if (rule.kind === 'arabic') {
-    if (p(rule.fatherName)) {
-      if (p(rule.marker)) parts.push(genus === GENUS.F ? 'bint' : p() ? 'ibn' : 'bin')
-      parts.push(nationalityGivenName(nation, GENUS.M, options))
-    }
-  } else if (westernRule) {
-    if (p(westernRule.secondGiven)) parts.push(given.take().value)
-  } else {
-    throw new Error(`No specific name structure for ${nation}`)
+  if ('secondGiven' in rule && p(rule.secondGiven)) parts.push(given.take().value)
+  if (rule.kind === 'russian' && p(rule.patronymic)) {
+    parts.push(russianPatronymic(genus, undefined, options))
   }
-  if (nickname) parts.push(`'${nickname}'`)
+  if (rule.kind === 'arabic' && p(rule.fatherName)) {
+    if (p(rule.marker)) parts.push(genus === GENUS.F ? 'bint' : p() ? 'ibn' : 'bin')
+    parts.push(nationalityGivenName(nation, GENUS.M, options))
+  }
+  parts.push(...alias)
   let surname = family.take().value
   if (rule.kind === 'polish' && p(rule.secondSurname)) surname += `-${family.take().value}`
-  if (westernRule && p(westernRule.secondSurname)) {
-    const separator = p(westernRule.hyphenatedSurname) ? '-' : ' '
+  if (rule.kind === 'western' && p(rule.secondSurname)) {
+    const separator = p(rule.hyphenatedSurname) ? '-' : ' '
     surname += separator + family.take().value
   }
   parts.push(surname)

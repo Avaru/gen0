@@ -39,20 +39,7 @@ describe('Sparkle On build flag', () => {
       const generic = availableCategories().map(({ id }) => id)
       const sparkleOn = availableCategories({ setting: 'sparkle-on' })
       expect(sparkleOn.map(({ id }) => id)).toEqual(
-        enabled
-          ? [
-              'fashion-items',
-              'designers',
-              'corporations',
-              'gangs',
-              'restaurants',
-              'bars',
-              'food-menu',
-              'shops',
-              'device-data',
-              'mixed',
-            ]
-          : generic,
+        enabled ? ['fashion-items', 'designers', 'mixed'] : generic,
       )
       expect(sparkleOn.find(({ id }) => id === 'mixed')).toMatchObject(
         enabled

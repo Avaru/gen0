@@ -1,7 +1,17 @@
 import { GENUS } from '@/builders/types'
-import type { NamePools } from '@/builders/namePools'
+import { getNamePools, type NamePools } from '@/builders/namePools'
 import type { NameGender } from '@/data/nameTypes'
+import type { GenerationOptions } from '@/generator/options'
 import { namingTraditions, type NameNationality, type NameRule } from './traditions'
+
+export function availableNameTraditions(
+  traditions: readonly NameNationality[],
+  gender: NameGender,
+  options: GenerationOptions,
+): NameNationality[] {
+  const pools = getNamePools(options)
+  return traditions.filter((tradition) => canComposeName(pools, tradition, gender))
+}
 
 /** Verify every part a rule may request, including optional second names. */
 export function canComposeName(

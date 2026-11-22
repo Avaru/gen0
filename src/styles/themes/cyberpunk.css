@@ -1,3 +1,5 @@
+@import './cyberpunk-button.css';
+
 /* Default for Generic and Shadowrun; appearance follows Vue's shell attribute. */
 :root,
 :root:has([data-theme='cyberpunk']) {
@@ -24,15 +26,12 @@
   --color-hot: #ff6761;
   --color-on-page: #11171b;
   --color-link-background: #11171b;
-  --theme-check-shape: polygon(0 0, 100% 0, 100% 100%, 0 100%);
   --theme-panel-shadow: 6px 6px 0 #11171b;
-  --theme-panel-fill: var(--color-surface);
   --theme-panel-border-width: 1px;
   --theme-panel-rule-width: 5px;
   --theme-header-rule-width: 8px;
   --theme-title-color: var(--color-signal);
   --theme-heading-weight: 800;
-  --theme-name-color: var(--color-text);
   --theme-name-weight: 700;
   --theme-heading-slant: -6deg;
   --theme-heading-shadow: 2px 1px 0 #254448;

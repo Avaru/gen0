@@ -3,7 +3,6 @@ import { ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { usePreferencesStore } from '@/stores/preferences'
 import UiToggle from '@/components/ui/UiToggle.vue'
-import UiArticle from '@/components/ui/UiArticle.vue'
 import UiScrambleText from '@/components/ui/UiScrambleText.vue'
 
 const route = useRoute()
@@ -29,13 +28,13 @@ function toggleCorpMode(enabled: boolean) {
 <template>
   <div class="about-page">
     <UiToggle
-      v-if="route.meta.setting !== 'mothership'"
+      v-if="route.meta.setting !== 'mothership' && route.meta.setting !== 'sparkle-on'"
       :model-value="corpModeSwitch"
       @update:model-value="toggleCorpMode"
       class="corp-mode"
       label="soulless corp mode"
     />
-    <UiArticle>
+    <article>
       <h1><UiScrambleText text="About gen 0" /></h1>
       <p>
         <UiScrambleText
@@ -64,6 +63,16 @@ function toggleCorpMode(enabled: boolean) {
         >.
       </p>
       <p>
+        <UiScrambleText text="“Sparkle On” data and icons done by the amazing" has-space-after />
+        <a
+          href="https://thirstyforred.itch.io/sparkle-on-primer"
+          target="_blank"
+          rel="noopener noreferrer"
+          title="View the Sparkle On primer (opens in a new tab)"
+          ><UiScrambleText class="link-label" text="ThirstyForRed" /></a
+        >.
+      </p>
+      <p>
         <UiScrambleText text="Everything here is available on" has-space-after />
         <a
           href="https://github.com/Avaru/gen0"
@@ -81,12 +90,19 @@ function toggleCorpMode(enabled: boolean) {
       <p>
         <UiScrambleText text="Fuck you, billionaires, really." />
       </p>
-    </UiArticle>
+    </article>
   </div>
 </template>
 <style scoped>
 .about-page {
   position: relative;
+}
+article {
+  display: grid;
+  gap: var(--space-6);
+  max-width: 42rem;
+  color: var(--color-on-page);
+  overflow-wrap: anywhere;
 }
 .corp-mode {
   position: absolute;

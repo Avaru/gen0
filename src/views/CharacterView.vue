@@ -7,6 +7,7 @@ import { useCharacterStore } from '@/stores/character'
 import { encodeCharacter } from '@/helper/characterLink'
 import { useCharacterUrl } from '@/composables/useCharacterUrl'
 import UiCharacterSheet from '@/components/ui/UiCharacterSheet.vue'
+import '@/styles/character-print.css'
 
 const character = useCharacterStore()
 const { system, attributes, skills, sheet, hasContent } = storeToRefs(character)

@@ -3,7 +3,7 @@
 Compose fictional results from human-made fragments rather than inventing list entries. Keep content in `src/data/` and composition in setting patterns; preserve duplicate weights and pass filtering options through nested calls.
 
 - Keep known setting names separate from generated companies, products, places, and histories. Known corporations retain individual source links and receive no invented details. Generated prices, populations, ratings, and histories are fictional.
-- Reuse shared composition helpers for nested names and products so flavor rules stay consistent. Request names alone when details are unused. Recursive company generation uses bounded retries and existing-fragment fallbacks.
+- Reuse shared composition helpers for nested names and products so flavor rules stay consistent. Request names alone when details are unused. Recursive company generation uses bounded retries and existing-fragment fallbacks. Gang names use distinct prefixes. Bar owners drawn from the runner pool use base aliases.
 - Store company-event templates and wording alternatives as editable data. Preserve event-type weights and chronological histories rather than letting template length affect selection.
 - Augmentations and weapons use flavor-aware manufacturers and labels. Augmentation-to-archetype links support character generation without restricting the standalone pool. Generated equipment makes no game-statistics or canon-product claims; see the [character data model](../character-data-model.md).
 - Keep runner appearance in dedicated trait pools. Mothership characters reuse Generic Cyberpunk looks, capitalized and shown below the trinket/patch line in both Details and the mini character sheet. Never Midnight uses its approved everyday appearance and occupation data rather than inheriting Cyberpunk features. Shared data is selected explicitly.
@@ -21,7 +21,7 @@ Ships use `/mothership/ships`. Half use an edited song title from `src/data/moth
 
 ## Never Midnight
 
-Names reuse German, Russian, and Polish personal-name lists, with German as the default at `/never-midnight/german`. German name details include a Berlin street address and district, without the flat location. The Berliner option at `/never-midnight/berliner` uses 75% German, 10% Polish, and 15% Russian names, all with Berlin addresses.
+Names reuse German, Russian, and Polish personal-name lists, with German as the default at `/never-midnight/german`. German name details include a Berlin street address and district, without the flat location. The Berliner option at `/never-midnight/berliner` uses 75% German, 10% Polish, and 15% Russian names, all with Berlin addresses. If filtering removes a tradition, the remaining traditions keep their relative weights.
 
 The Address category at `/never-midnight/address` picks an East Berlin street and a house number from 1 to its recorded maximum, with a 25% chance of an A or B suffix. The district appears as secondary text, followed by a randomly chosen flat location when Details is enabled. See [street sources](../east-berlin-street-sources.md).
 
@@ -29,10 +29,10 @@ The Spells category at `/never-midnight/spells` combines the bc rulebook's conce
 
 ## Sparkle On
 
-Sparkle On is the setting and Birka is its city. The setting offers Fashion Items, Designers, Names, Device data, Corporations, Gangs, Restaurants, Bars, Food menu, and Shops. Shared generators use generic pools, including names for companies and their related companies. Names appears under People at `/sparkle-on/mixed`. It keeps the Mixed generator’s output and adds two distinct fashion attributes below the name.
+Sparkle On is the setting and Birka is its city. The setting offers Fashion Items, Designers, and Names. Names appears under People at `/sparkle-on/mixed`. It uses the generic Mixed name pools, shows two distinct fashion attributes under the name, and puts the occupation on the first Details line when one was generated. Age follows the occupation. Names and Designers show the attribute icons beside their labels, including when Details is off.
 
-Fashion Items is the default at `/sparkle-on/fashion-items`. It combines one attribute, one fashion tag from the shared list, and an item chosen by slot. There is a 20% chance of adding a second, distinct tag. Details shows one tier from SSS through D. The saved lists in `src/data/fashion.ts` include plural Shoes, Socks, Gloves, Bottoms, and Overalls.
+Fashion Items is the default at `/sparkle-on/fashion-items`. The name combines the item chosen by slot with its fashion tags. The secondary row shows the attribute icons and names. Tier D gives zero tags and one attribute, C gives one tag and one attribute, B through SS give two distinct tags and one attribute, and SSS gives two distinct tags and two distinct attributes. Details shows the tier. The saved lists in `src/data/fashion.ts` include plural Shoes, Socks, Gloves, Bottoms, and Overalls.
 
-Designers at `/sparkle-on/designers` show a runner alias and two distinct fashion attributes. Details shows the job and faction together, followed by an unlabeled personality trait and twist. If exclusions leave no personality choices, Details still shows the job, faction, and twist. Each entry in the supplied job, faction, and twist lists is equally likely.
+Designers at `/sparkle-on/designers` have a one-in-three chance of a female personal name, choosing equally among the available US American, British, and French name traditions. The other results use runner aliases. Each designer shows two distinct fashion attributes. Details shows one shared fashion tag with a 20% chance of a second, distinct tag on the first line, followed by the aspect, faction, and occupation on the second line and the twist on the third. An unavailable aspect is omitted from the second line. Each entry in the supplied job, faction, and twist lists is equally likely.
 
 Exact lists, probabilities, and output wording are maintained in data, patterns, and tests. Migration sources and reuse notices remain in [data sources](../data-sources.md) and the linked source documents; excluded content must not be replaced with invented fragments.

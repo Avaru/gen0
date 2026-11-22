@@ -1,9 +1,5 @@
-import {
-  berlinerName,
-  countries,
-  countryName,
-  namingTraditions,
-} from '@/patterns/never-midnight/names'
+import { berlinerName, countries, countryName } from '@/patterns/never-midnight/names'
+import { namingTraditions } from '@/patterns/cyberpunk/nationality/traditions'
 import { spell } from '@/patterns/never-midnight/spells'
 import { address } from '@/patterns/never-midnight/address'
 import type { Category } from '../categoryTypes'

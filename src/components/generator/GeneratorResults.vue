@@ -46,7 +46,12 @@ const showMothershipActions = computed(
 )
 const hasDetails = computed(() =>
   props.results.some(
-    (result) => result.age || result.appearance || result.details || result.rating !== undefined,
+    (result) =>
+      result.occupation ||
+      result.age ||
+      result.appearance ||
+      result.details ||
+      result.rating !== undefined,
   ),
 )
 const detailFields = computed(() =>

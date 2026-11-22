@@ -2,6 +2,7 @@ import { seedRandom } from './helpers/random'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { availableCategories, generateNames } from '@/generator/categories'
 import { DATA, load } from '@/builders/load'
+import { GENUS } from '@/builders/types'
 import { deviceContents, weapons } from '@/patterns/cyberpunk/content/content'
 import * as weaponNames from '@/patterns/cyberpunk/content/weaponName'
 import * as personalNames from '@/patterns/cyberpunk/people/names'
@@ -9,6 +10,16 @@ import * as personalNames from '@/patterns/cyberpunk/people/names'
 afterEach(() => vi.restoreAllMocks())
 
 describe('adapted content generators', () => {
+  it('keeps the same prefix from appearing twice in a gang name', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0)
+    expect(generateNames('gangs', 1)[0]?.primary).toMatch(/^The Corrupt Collateral Angels\b/)
+  })
+
+  it('uses a complete runner handle as a bar owner name', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.999999)
+    expect(generateNames('bars', 1)[0]?.primary).toMatch(/^Zeus' /)
+  })
+
   it('uses the right category labels without changing category IDs', () => {
     for (const [flavor, label] of [
       ['cyberpunk', 'Device data'],
@@ -81,7 +92,11 @@ describe('adapted content generators', () => {
   })
 
   it('names people half the time using their gender and inherited settings', () => {
-    const options = { flavor: 'shadowrun' as const, excludeTags: ['shadowrun'] }
+    const options = {
+      flavor: 'shadowrun' as const,
+      excludeTags: ['shadowrun'],
+      genders: [GENUS.F] as const,
+    }
     const subjects = load(DATA.DEVICE_DATA, options).filter((bit) => bit.type === 'subject')
     const nameSpy = vi.spyOn(personalNames, 'givenName')
     for (const value of ['woman', 'man', 'parent']) {
@@ -98,9 +113,10 @@ describe('adapted content generators', () => {
           .mockReturnValueOnce(chance)
         const result = deviceContents(options)
         expect(result.primary.endsWith(value)).toBe(true)
-        expect(nameSpy.mock.calls).toEqual(
-          chance < 0.5 ? [[{ ...options, genus: subject.genus }]] : [],
-        )
+        const nameOptions = subject.genus
+          ? { ...options, genders: undefined, genus: subject.genus }
+          : options
+        expect(nameSpy.mock.calls).toEqual(chance < 0.5 ? [[nameOptions]] : [])
         expect(result.details?.includes('labeled')).toBe(chance < 0.5)
       }
     }

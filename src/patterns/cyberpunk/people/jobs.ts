@@ -4,35 +4,28 @@ import Bits from '@/builders/Bits'
 import { p } from '@/helper/prob'
 import { randomAge } from '@/helper/randomAge'
 import { load, DATA } from '@/builders/load'
-import type { GeneratedAttributes } from '@/patterns/types'
+import type { Generated } from '@/patterns/types'
 import { corporationName } from '../corporations/corporations'
 import { runnerName } from '../runners/names'
-import { pickSpecies, SPECIES, SPECIES_AGE } from './species'
+import { pickSpecies, SPECIES_AGE } from './species'
 
-export const characters = (
-  allowRunners = true,
-  species: SPECIES | undefined = undefined,
-  options: GenerationOptions = {},
-): GeneratedAttributes => {
-  species ??= pickSpecies(options)
-  const character: GeneratedAttributes = {}
-  const data = new Bits(load(DATA.RUNNER_TRAITS, options))
-
+export function namedCharacter(primary: string, options: GenerationOptions = {}): Generated {
+  const species = pickSpecies(options)
   const age = randomAge(SPECIES_AGE[species])
-
-  character.age = `${Math.round(age)} Years`
+  const character: Generated = { primary, age: `${Math.round(age)} Years` }
 
   if (isFlavorEnabled('shadowrun', options)) character.appearance = species
 
   if (age > SPECIES_AGE[species].MATURITY) {
-    const title = []
-    if (allowRunners && p(0.1)) {
-      title.push('"' + runnerName(options) + '", ')
-      title.push(capitalize(data.tag('runner').type('profession').take().value))
+    if (p(0.1)) {
+      const professions = new Bits(load(DATA.RUNNER_TRAITS, options), {
+        tag: 'runner',
+        type: 'profession',
+      })
+      character.secondary = `"${runnerName(options)}", ${capitalize(professions.take().value)}`
     } else {
-      title.push(dayjob(options))
+      character.secondary = dayjob(options)
     }
-    character.secondary = title.join('')
   }
 
   return character

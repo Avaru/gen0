@@ -42,4 +42,3 @@ withDefaults(defineProps<{ as?: 'form' | 'section' }>(), { as: 'section' })
   }
 }
 </style>
-<style scoped src="../../styles/themes/never-midnight-panel.css"></style>

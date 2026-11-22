@@ -22,6 +22,9 @@
   --space-4: 1rem;
   --space-6: 1.5rem;
   --space-8: 2rem;
+  --theme-panel-fill: var(--color-surface);
+  --theme-name-color: var(--color-text);
+  --theme-check-shape: polygon(0 0, 100% 0, 100% 100%, 0 100%);
   --control-height: 2.75rem;
   --control-color-transition:
     background-color 160ms ease-out, color 160ms ease-out, border-color 160ms ease-out;

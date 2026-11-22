@@ -3,7 +3,7 @@ import { mothershipClasses, mothershipPronouns } from '@/data/mothership-classes
 import { mothershipPortraitCount } from '@/data/mothership-portraits'
 import { randomFrom } from '@/helper/randomFrom'
 import { rng } from '@/helper/rng'
-import { genericName } from './names'
+import { characterName, genericName } from './names'
 import {
   rollMothershipCharacter,
   rollMothershipCredits,
@@ -72,7 +72,7 @@ export function rerollMothershipField(sheet: MothershipSheet, field: MothershipR
   const character = sheet.mothershipCharacter
   switch (field) {
     case 'name':
-      sheet.primary = genericName({ setting: 'mothership' }).primary
+      sheet.primary = characterName({ setting: 'mothership' })
       break
     case 'pronouns':
       sheet.pronouns = randomFrom(mothershipPronouns)

@@ -107,34 +107,32 @@ describe('migrated generator', () => {
     expect(knownNames.some((name) => generic.secondary?.includes(name))).toBe(false)
   })
 
-  it.runIf(sparkleOnEnabled)('keeps Sparkle On corporations and their parent names generic', () => {
-    vi.spyOn(Math, 'random').mockReturnValue(0.45)
-    const options = { corporationSize: CORPORATION_SIZE.A }
-    const generic = generateNames('corporations', 1, options)
-    expect(generic[0]?.secondary).toContain(' of ')
+  it.runIf(sparkleOnEnabled)('keeps Sparkle On names and occupations generic', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.65)
+    const options = { setting: 'sparkle-on' } as const
+    const generic = generateNames('mixed', 1, options)
+    expect(generic[0]?.occupation).toBeTruthy()
     expect(
-      generateNames('corporations', 1, {
+      generateNames('mixed', 1, {
         ...options,
-        setting: 'sparkle-on',
         includeTags: ['shadowrun', 'cyberpunk2020-2077'],
       }),
     ).toEqual(generic)
   })
 
-  it.runIf(sparkleOnEnabled)('keeps the shared food and gang generators generic', () => {
-    for (const category of ['food-menu', 'gangs']) {
-      const baseline = seedRandom()
-      const generic = generateNames(category, 10)
-      baseline.mockRestore()
-
-      const sameDraws = seedRandom()
-      expect(
-        generateNames(category, 10, {
-          setting: 'sparkle-on',
-          includeTags: ['shadowrun', 'cyberpunk2020-2077'],
-        }),
-      ).toEqual(generic)
-      sameDraws.mockRestore()
+  it.runIf(sparkleOnEnabled)('rejects the removed shared categories in Sparkle On', () => {
+    for (const category of [
+      'bars',
+      'corporations',
+      'device-data',
+      'food-menu',
+      'gangs',
+      'restaurants',
+      'shops',
+    ]) {
+      expect(() => generateNames(category, 1, { setting: 'sparkle-on' })).toThrow(
+        'Choose an available category.',
+      )
     }
   })
 

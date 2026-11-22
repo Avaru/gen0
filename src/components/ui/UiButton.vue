@@ -50,6 +50,7 @@ function interact() {
 </script>
 <template>
   <button
+    class="ui-button"
     @mouseenter="interact"
     @pointerdown="interact"
     @focus="interact"
@@ -94,43 +95,6 @@ button {
 .button-text {
   display: inline-block;
   pointer-events: none;
-}
-button.primary:where([data-theme='sparkle-on'] *) {
-  --control-active-fill: var(--color-accent-hover);
-  --control-active-ink: var(--color-on-accent);
-  isolation: isolate;
-  box-shadow: 3px 3px 0 var(--sparkle-cyan);
-}
-button.primary:where([data-theme='sparkle-on'] *)::after {
-  right: var(--space-2);
-  bottom: var(--space-2);
-  width: 0.875rem;
-  height: 0.875rem;
-  clip-path: var(--sparkle-star);
-  opacity: 1;
-}
-@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-  button.primary:where([data-theme='sparkle-on'] *)::before {
-    content: '';
-    position: absolute;
-    z-index: -1;
-    inset: 0;
-    border-radius: inherit;
-    background: linear-gradient(115deg, transparent 20%, #fff5 50%, transparent 80%) -100% 0 / 50%
-      100% no-repeat;
-    pointer-events: none;
-  }
-  button.primary:where([data-theme='sparkle-on'] *):enabled:is(:hover, :focus-visible)::before {
-    animation: sparkle-button-sheen 650ms ease-out;
-  }
-  @keyframes sparkle-button-sheen {
-    from {
-      background-position-x: -100%;
-    }
-    to {
-      background-position-x: 200%;
-    }
-  }
 }
 button::after {
   transition: var(--control-color-transition);
@@ -304,6 +268,3 @@ button.appearance-icon {
   }
 }
 </style>
-
-<style scoped src="../../styles/themes/cyberpunk-button.css"></style>
-<style scoped src="../../styles/themes/never-midnight-button.css"></style>

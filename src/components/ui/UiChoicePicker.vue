@@ -314,6 +314,7 @@ button.trigger:where([data-theme='sparkle-on'] *) {
 h3:where([data-theme='sparkle-on'] *) {
   font-family: var(--font-display);
   font-weight: var(--theme-heading-weight);
+  color: var(--color-accent-hover);
 }
 .current {
   color: var(--color-signal);

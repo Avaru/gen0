@@ -236,6 +236,35 @@ label:not(.hazard):where([data-theme='never-midnight'] *) .track {
   position: relative;
 }
 
+label.details-toggle:where([data-theme='sparkle-on'] *) {
+  --toggle-hover-fill: var(--sparkle-control-selected);
+  --toggle-checked-hover-fill: var(--sparkle-control-selected);
+  --toggle-hover-border: var(--sparkle-control-ink);
+  color: var(--color-muted);
+  font-family: var(--sparkle-font-serif);
+  font-style: italic;
+  font-weight: 600;
+}
+label.details-toggle:where([data-theme='sparkle-on'] *) .track {
+  border-radius: var(--sparkle-control-radius);
+  background-color: var(--sparkle-control-fill);
+}
+label.details-toggle:where([data-theme='sparkle-on'] *) input:checked + .track {
+  border-color: var(--color-control-border);
+  background-color: var(--sparkle-control-selected);
+}
+label.details-toggle:where([data-theme='sparkle-on'] *) .track::after {
+  border-radius: 50%;
+  background-color: var(--sparkle-control-ink);
+}
+
+@media (max-width: 47.999rem) {
+  label.details-toggle:where([data-theme='sparkle-on'] *) {
+    row-gap: 0.125rem;
+    padding-block-start: var(--space-1);
+  }
+}
+
 @media (forced-colors: active) {
   input {
     position: static;

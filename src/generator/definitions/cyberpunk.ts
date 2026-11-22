@@ -11,8 +11,8 @@ import { genericNationality } from '@/patterns/cyberpunk/nationality/byNationali
 import type { Generated } from '@/patterns/types'
 import {
   corporationSizes,
-  givenNameGenders,
   normalizeSelections,
+  selectNameGender,
   type GenerationOptions,
 } from '../options'
 import { randomFrom } from '@/helper/randomFrom'
@@ -28,19 +28,13 @@ import { namingTraditions, traditionIds } from '@/patterns/cyberpunk/nationality
 
 import type { Category } from '../categoryTypes'
 
-function selectedGender(options: GenerationOptions) {
-  return options.genders
-    ? randomFrom(normalizeSelections(options.genders, givenNameGenders))
-    : options.genus
-}
-
 const traditionCategories: Category[] = traditionIds.map((nation) => ({
   id: nation,
   label: namingTraditions[nation].label,
   group: 'Names by nationality',
   gender: true,
   generate: (options: GenerationOptions) =>
-    genericNationality(nation, selectedGender(options), undefined, options),
+    genericNationality(nation, selectNameGender(options), undefined, options),
 }))
 
 const nationalityCategories: Category[] = [
@@ -49,7 +43,7 @@ const nationalityCategories: Category[] = [
     label: 'Mixed',
     group: 'Names by nationality',
     gender: true,
-    generate: (options) => mixed(selectedGender(options), options),
+    generate: mixed,
   },
   ...traditionCategories.filter((category) => category.id !== 'arabic'),
   ...pendingNationalities.map((pool) => ({
@@ -117,7 +111,7 @@ export const cyberpunkCategories: Category[] = [
     ),
     pendingPools: pendingSovereigntyPools(state),
     generate: (options: GenerationOptions) =>
-      bySovereignty(state.id, selectedGender(options), options),
+      bySovereignty(state.id, selectNameGender(options), options),
   })),
   ...continents.map((continent) => ({
     id: continent.id,
@@ -128,7 +122,7 @@ export const cyberpunkCategories: Category[] = [
     pendingPools: pendingSovereigntyPools(continent),
     coverage: continent.coverage,
     generate: (options: GenerationOptions) =>
-      byContinent(continent.id, selectedGender(options), options),
+      byContinent(continent.id, selectNameGender(options), options),
   })),
   ...nationalityCategories,
 ]

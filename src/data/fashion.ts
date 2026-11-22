@@ -1,4 +1,5 @@
 export const fashionAttributes = ['sexy', 'warm', 'cool', 'elegant', 'lively', 'cute'] as const
+export type FashionAttribute = (typeof fashionAttributes)[number]
 
 // One shared pool; the original odd/even grouping does not affect selection.
 export const fashionTags = [
@@ -102,4 +103,12 @@ export const fashionSlots = [
   { slot: 'Tops', items: ['Top'] },
 ] as const
 
-export const fashionTiers = ['SSS', 'SS', 'S', 'A', 'B', 'C', 'D'] as const
+export const fashionTiers = [
+  { label: 'SSS', tags: 2, attributes: 2 },
+  { label: 'SS', tags: 2, attributes: 1 },
+  { label: 'S', tags: 2, attributes: 1 },
+  { label: 'A', tags: 2, attributes: 1 },
+  { label: 'B', tags: 2, attributes: 1 },
+  { label: 'C', tags: 1, attributes: 1 },
+  { label: 'D', tags: 0, attributes: 1 },
+] as const

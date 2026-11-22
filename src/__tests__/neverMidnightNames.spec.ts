@@ -53,4 +53,16 @@ describe('Never Midnight name addresses', () => {
     })
     expect(cyberpunkCategories.some(({ id }) => id === 'berliner')).toBe(false)
   })
+
+  it('draws Berliner names from the remaining traditions and keeps the address', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.4)
+    const filtered = { ...options, excludeTags: ['german', 'russian'] }
+    expect(berlinerName(filtered)).toEqual({
+      ...countryName('polish', filtered),
+      details: expectedBerlinAddress(),
+    })
+    expect(() =>
+      berlinerName({ ...filtered, excludeTags: ['german', 'russian', 'polish'] }),
+    ).toThrow('No Berliner names match')
+  })
 })

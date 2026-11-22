@@ -1,19 +1,20 @@
 import type { NameGender } from '@/data/nameTypes'
 import { canComposeName } from './availability'
-import { isNameNationality } from './traditions'
+import { isNameNationality, type NameNationality } from './traditions'
 import { isEntryAvailable } from '@/builders/availability'
 import { sovereignties, type Sovereignty, type SovereigntyMix } from '@/data/sovereignties'
 import { pendingNationalities } from '@/data/names/pending'
 import { getName } from '@/generator/names'
 import type { GenerationOptions } from '@/generator/options'
 import { randomGenus } from '@/helper/randomGenus'
-import { rng } from '@/helper/rng'
+import { randomByWeight } from '@/helper/weightedRandomFrom'
 import { getNamePools, type NamePools } from '@/builders/namePools'
-import { characters } from '../people/jobs'
+import { namedCharacter } from '../people/jobs'
 import { nationalName } from './nameParts'
 import type { Generated } from '@/patterns/types'
 
-const mixes = new WeakMap<NamePools, Map<string, readonly SovereigntyMix[]>>()
+type AvailableMix = SovereigntyMix & { nationality: NameNationality }
+const mixes = new WeakMap<NamePools, Map<string, readonly AvailableMix[]>>()
 
 export function pendingSovereigntyPools(state: Sovereignty): string[] {
   return pendingNationalities
@@ -26,15 +27,15 @@ export function sovereigntyMix(
   state: Sovereignty,
   genus: NameGender,
   options: GenerationOptions = {},
-): readonly SovereigntyMix[] {
+): readonly AvailableMix[] {
   const pools = getNamePools(options)
-  const available = mixes.get(pools) ?? new Map<string, readonly SovereigntyMix[]>()
+  const available = mixes.get(pools) ?? new Map<string, readonly AvailableMix[]>()
   const key = JSON.stringify([state.id, genus])
   const cached = available.get(key)
   if (cached) return cached
   const parts = Object.freeze(
     state.mix.filter(
-      (part) =>
+      (part): part is AvailableMix =>
         isNameNationality(part.nationality) && canComposeName(pools, part.nationality, genus),
     ),
   )
@@ -71,18 +72,6 @@ export function generateRegionalName(
         : 'No names match this region and these settings. Enable more name pools.',
     )
   }
-  let pick = rng() * parts.reduce((total, part) => total + part.weight, 0)
-  let chosen = parts[parts.length - 1]!
-  for (const part of parts) {
-    pick -= part.weight
-    if (pick < 0) {
-      chosen = part
-      break
-    }
-  }
-  if (!isNameNationality(chosen.nationality)) throw new Error('This name tradition is still TODO.')
-  return {
-    primary: nationalName(chosen.nationality, genus, undefined, options),
-    ...characters(true, undefined, options),
-  }
+  const { nationality } = randomByWeight(parts)
+  return namedCharacter(nationalName(nationality, genus, undefined, options), options)
 }

@@ -2,6 +2,7 @@ import { capitalize } from '@/helper/capitalize'
 import type { GenerationOptions } from '@/generator/options'
 import Bits from '@/builders/Bits'
 import { p } from '@/helper/prob'
+import { randomFrom } from '@/helper/randomFrom'
 import { randomRounded } from '@/helper/randomRounded'
 import { randomFromWeighted } from '@/helper/weightedRandomFrom'
 import { load, DATA } from '@/builders/load'
@@ -11,13 +12,16 @@ import { genericName } from '../people/names'
 export const gang = (options: GenerationOptions = {}): Generated => {
   const names = new Bits(load(DATA.NAME_FRAGMENTS, options), { tag: 'gang' })
 
-  let primary = p() ? 'The ' : ''
+  const parts = p() ? ['The'] : []
+  const prefixes = names.type('prefix').values.map(capitalize)
+  const firstPrefix = p(0.8) && prefixes.length ? randomFrom(prefixes) : undefined
+  if (firstPrefix) parts.push(firstPrefix)
 
-  primary += p(0.8) ? capitalize(names.type('prefix').take().value) + ' ' : ''
-  primary += p(0.5) ? capitalize(names.type('prefix').take().value) + ' ' : ''
+  const remaining = firstPrefix ? prefixes.filter((prefix) => prefix !== firstPrefix) : prefixes
+  if (p(0.5) && remaining.length) parts.push(randomFrom(remaining))
 
-  primary += capitalize(names.type('main').take().value)
-  primary += p(0.3) ? ' of ' + capitalize(names.type('suffix').take().value) + ' ' : ''
+  parts.push(capitalize(names.type('main').take().value))
+  if (p(0.3)) parts.push('of', capitalize(names.type('suffix').take().value))
 
   const details = [capitalize(names.type('attribute').take().value)]
   if (p(0.1)) details.push(capitalize(names.type('attribute').take().value))
@@ -29,7 +33,7 @@ export const gang = (options: GenerationOptions = {}): Generated => {
   details.push(`${randomRounded(7, 200)} members`)
 
   return {
-    primary,
+    primary: parts.join(' '),
     details: details.join(', '),
   }
 }

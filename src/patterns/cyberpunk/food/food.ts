@@ -77,7 +77,7 @@ export function bars(options: GenerationOptions = {}): Generated {
   } else {
     const owners = p(0.3)
       ? new Bits(getNamePools(options).get(undefined, 'given'))
-      : new Bits(load(DATA.NAME_FRAGMENTS, options), { tag: 'runner' })
+      : new Bits(load(DATA.NAME_FRAGMENTS, options), { tag: 'runner', type: 'name' })
     primary = genitivS(capitalize(owners.take().value), true)
     if (p(0.25)) {
       primary += ' and ' + genitivS(capitalize(owners.take().value), true)

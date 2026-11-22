@@ -205,14 +205,18 @@ const mothership = computed(() => theme.value === 'mothership')
   }
 }
 .brand:where([data-theme='sparkle-on'] *) {
-  color: var(--color-accent);
-  font-size: clamp(2.375rem, 8.5vw, 6.5rem);
-  font-weight: 800;
+  color: var(--sparkle-cyan);
+  font-family: var(--sparkle-font-serif);
+  font-size: var(--sparkle-wordmark-size);
+  font-style: italic;
+  font-weight: 600;
   line-height: 1;
-  letter-spacing: -0.055em;
+  letter-spacing: -0.035em;
+  text-transform: none;
 }
 .ink:where([data-theme='sparkle-on'] *) {
-  text-shadow: 0.045em 0.03em var(--sparkle-cyan);
+  text-shadow: 0.045em 0.03em var(--sparkle-pink);
+  word-spacing: -0.14em;
 }
 .brand:where([data-theme='mothership'] *) {
   padding: 0.14em var(--space-3) 0;

@@ -177,6 +177,25 @@ label:where([data-theme='never-midnight'] *) {
   position: relative;
 }
 
+label:where([data-theme='sparkle-on'] *) {
+  --checks-label-fill: var(--sparkle-control-fill);
+  --checks-label-checked-fill: var(--sparkle-control-selected);
+  --checks-input-fill: var(--sparkle-control-fill);
+  --checks-input-checked-fill: var(--sparkle-control-ink);
+  --color-signal: var(--color-control-border);
+  --control-hover-fill: var(--sparkle-control-selected);
+  --control-active-fill: var(--sparkle-control-selected);
+  padding-inline: var(--space-2);
+  border-radius: var(--sparkle-control-radius);
+  font-family: var(--sparkle-font-serif);
+  font-style: italic;
+  font-weight: 600;
+}
+input:where([data-theme='sparkle-on'] *) {
+  border-radius: var(--radius-sm);
+  clip-path: none;
+}
+
 @media (forced-colors: active) {
   label:where([data-theme='never-midnight'] *),
   input:where([data-theme='never-midnight'] *) {

@@ -828,6 +828,7 @@ describe('name generator interface', () => {
       const settingOption = wrapper.get('[data-setting="sparkle-on"]')
       expect(settingOption.text()).toBe('Sparkle On')
       await settingOption.trigger('click')
+      await vi.dynamicImportSettled()
       await flushPromises()
 
       const sparkleOnPath = '/sparkle-on/fashion-items'
@@ -840,9 +841,21 @@ describe('name generator interface', () => {
       expect(wrapper.get('#results-heading').text()).toBe('Fashion Items')
       expect(wrapper.find('input[name="flavor"]').exists()).toBe(false)
       expect(wrapper.findAll('li strong')).toHaveLength(10)
-      expect(wrapper.get('li .details').text()).toMatch(/^Tier (SSS|SS|S|A|B|C|D)$/)
+      for (const row of wrapper.findAll('.result-row')) {
+        const tier = row.get('.details').text()
+        expect(tier).toMatch(/^Tier (SSS|SS|S|A|B|C|D)$/)
+        const attributes = row.get('.secondary .fashion-attributes')
+        const entries = attributes.findAll('li')
+        expect(entries).toHaveLength(tier === 'Tier SSS' ? 2 : 1)
+        for (const entry of entries) {
+          expect(entry.get('span').text()).toMatch(/^(Sexy|Warm|Cool|Elegant|Lively|Cute)$/)
+          expect(entry.get('img').attributes('alt')).toBe('')
+        }
+      }
+      const itemIcons = wrapper.findAll('.fashion-attributes img').length
       await wrapper.get('.details-toggle input').setValue(false)
       expect(wrapper.find('li .details').exists()).toBe(false)
+      expect(wrapper.findAll('.fashion-attributes img')).toHaveLength(itemIcons)
 
       router.back()
       await flushPromises()
@@ -858,34 +871,63 @@ describe('name generator interface', () => {
       expect(router.currentRoute.value.path).toBe(`${sparkleOnPath}/about`)
       expect(wrapper.get('.shell').attributes('data-theme')).toBe('sparkle-on')
       expect(wrapper.get('article h1').text()).toBe('About gen 0')
+      expect(wrapper.find('[aria-label="soulless corp mode"]').exists()).toBe(false)
 
       const reloaded = await setup(sparkleOnPath)
       expect(reloaded.wrapper.get('#results-heading').text()).toBe('Fashion Items')
       expect(reloaded.wrapper.findAll('li strong')).toHaveLength(10)
+      const mixedRandom = vi.spyOn(Math, 'random').mockReturnValue(0.75)
       await chooseCategory(reloaded.wrapper, 'mixed')
+      await vi.dynamicImportSettled()
       await flushPromises()
+      mixedRandom.mockRestore()
+      expect(
+        reloaded.wrapper
+          .findAll('[data-category]')
+          .map((option) => option.attributes('data-category')),
+      ).toEqual(['fashion-items', 'designers', 'mixed'])
       expect(reloaded.router.currentRoute.value.path).toBe('/sparkle-on/mixed')
       expect(reloaded.wrapper.get('#results-heading').text()).toBe('Names')
       expect(reloaded.wrapper.findAll('li strong')).toHaveLength(10)
-      expect(reloaded.wrapper.get('li .secondary').text()).toMatch(/(?:^| · )\w+, \w+$/)
+      expect(reloaded.wrapper.findAll('.fashion-attributes img')).toHaveLength(20)
+      const namedResult = reloaded.wrapper.get('.result-row')
+      expect(namedResult.get('.secondary').text()).toBe(
+        namedResult.get('.fashion-attributes').text(),
+      )
+      expect(namedResult.get('.occupation').text()).not.toBe('')
+      expect(namedResult.get('.occupation + .age').text()).toMatch(/^\d+ Years$/)
+      await reloaded.wrapper.get('.details-toggle input').setValue(false)
+      expect(namedResult.find('.occupation').exists()).toBe(false)
+      expect(namedResult.findAll('.fashion-attributes img')).toHaveLength(2)
+      await reloaded.wrapper.get('.details-toggle input').setValue(true)
 
-      await reloaded.router.push('/sparkle-on/runners')
+      await reloaded.router.push('/sparkle-on/corporations?size=a')
       await flushPromises()
-      expect(reloaded.router.currentRoute.value.path).toBe(sparkleOnPath)
+      expect(reloaded.router.currentRoute.value.fullPath).toBe(sparkleOnPath)
 
       await chooseCategory(reloaded.wrapper, 'designers')
       await flushPromises()
       expect(reloaded.router.currentRoute.value.path).toBe('/sparkle-on/designers')
       expect(reloaded.wrapper.get('#results-heading').text()).toBe('Designers')
       expect(reloaded.wrapper.findAll('li strong')).toHaveLength(10)
-      const designerSummary = reloaded.wrapper.get('li .secondary').text()
-      expect(designerSummary).toMatch(/^\w+, \w+$/)
+      const designerAttributes = reloaded.wrapper.get('.fashion-attributes')
+      const designerSummary = designerAttributes.findAll('li').map((item) => item.text())
+      expect(designerSummary).toHaveLength(2)
+      expect(new Set(designerSummary).size).toBe(2)
+      for (const icon of designerAttributes.findAll('img')) {
+        expect(icon.attributes('src')).toMatch(/\/sparkle-on\/\w+\.png$/)
+        expect(icon.attributes('alt')).toBe('')
+      }
       const designerDetails = reloaded.wrapper.get('li .details').text()
-      expect(designerDetails).toMatch(/^.+ · .+/)
+      const [tags, profile] = designerDetails.split('\n')
+      expect(designerDetails.split('\n')).toHaveLength(3)
+      expect(tags).toMatch(/^Tags: [^·]+$/)
+      expect(profile?.split(' · ')).toHaveLength(3)
       expect(designerDetails).not.toMatch(/Personality: |Twist: /)
+      expect(reloaded.wrapper.get('li .secondary').text()).toBe(designerAttributes.text())
       await reloaded.wrapper.get('.details-toggle input').setValue(false)
       expect(reloaded.wrapper.find('li .details').exists()).toBe(false)
-      expect(reloaded.wrapper.get('li .secondary').text()).toBe(designerSummary)
+      expect(designerAttributes.findAll('li').map((item) => item.text())).toEqual(designerSummary)
     },
   )
 

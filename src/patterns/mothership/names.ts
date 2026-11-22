@@ -2,12 +2,11 @@ import { getNamePools } from '@/builders/namePools'
 import { mothershipPatches } from '@/data/mothership-patches'
 import { mothershipShipNameCandidates } from '@/data/mothership-ship-name-candidates'
 import { mothershipTrinkets } from '@/data/mothership-trinkets'
-import { givenNameGenders, normalizeSelections, type GenerationOptions } from '@/generator/options'
+import { selectNameGender, type GenerationOptions } from '@/generator/options'
 import { p } from '@/helper/prob'
 import { capitalize } from '@/helper/capitalize'
 import { randomFrom } from '@/helper/randomFrom'
-import { randomGenus } from '@/helper/randomGenus'
-import { canComposeName } from '@/patterns/cyberpunk/nationality/availability'
+import { availableNameTraditions } from '@/patterns/cyberpunk/nationality/availability'
 import { nationalName, nationalityGivenName } from '@/patterns/cyberpunk/nationality/nameParts'
 import { traditionIds } from '@/patterns/cyberpunk/nationality/traditions'
 import { runnerLooks } from '@/patterns/cyberpunk/runners/looks'
@@ -15,13 +14,14 @@ import type { Generated } from '@/patterns/types'
 import { mothershipClasses, mothershipPronouns } from '@/data/mothership-classes'
 import { formatMothershipShipClass, formatMothershipShipIssues, rollMothershipShip } from './ships'
 
+export function characterName(options: GenerationOptions): string {
+  const gender = selectNameGender(options)
+  const tradition = randomFrom(availableNameTraditions(traditionIds, gender, options))
+  return nationalName(tradition, gender, undefined, options)
+}
+
 export function genericName(options: GenerationOptions): Generated {
-  const gender = options.genders
-    ? randomFrom(normalizeSelections(options.genders, givenNameGenders))
-    : (options.genus ?? randomGenus(true))
-  const pools = getNamePools(options)
-  const tradition = randomFrom(traditionIds.filter((id) => canComposeName(pools, id, gender)))
-  const primary = nationalName(tradition, gender, undefined, options)
+  const primary = characterName(options)
   const mothershipClass = randomFrom(mothershipClasses)
   return {
     primary,

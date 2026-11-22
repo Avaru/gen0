@@ -1,10 +1,10 @@
 import { randomGenus } from '@/helper/randomGenus'
 import { randomFrom } from '@/helper/randomFrom'
-import type { GenerationOptions } from '@/generator/options'
+import { selectNameGender, type GenerationOptions } from '@/generator/options'
 import type { Generated } from '@/patterns/types'
 import { getNamePools, type NamePools } from '@/builders/namePools'
 import type { NameGender } from '@/data/nameTypes'
-import { characters } from '../people/jobs'
+import { namedCharacter } from '../people/jobs'
 import { nationalName } from './nameParts'
 import { traditionIds, type NameNationality } from './traditions'
 import { canComposeName } from './availability'
@@ -40,9 +40,6 @@ export function mixedName(
   return nationalName(source.family, genus, undefined, options, randomFrom(source.given))
 }
 
-export function mixed(
-  genus: NameGender = randomGenus(true),
-  options: GenerationOptions = {},
-): Generated {
-  return { primary: mixedName(genus, options), ...characters(true, undefined, options) }
+export function mixed(options: GenerationOptions = {}): Generated {
+  return namedCharacter(mixedName(selectNameGender(options), options), options)
 }

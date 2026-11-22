@@ -63,11 +63,15 @@ const flavorPaths: Record<Flavor, string> = {
   'cyberpunk2020-2077': 'cp77',
 }
 
+export function settingFromRoute(route: RouteLocationNormalizedLoaded) {
+  return getSetting(route.meta.setting ?? route.params.setting ?? route.query.setting)
+}
+
 export function settingsFromRoute(route: RouteLocationNormalizedLoaded): GeneratorSettings {
   const flavor = route.meta.flavor ?? route.params.flavor ?? route.query.flavor
   return normalizeGeneratorSettings({
     ...route.query,
-    setting: route.meta.setting ?? route.params.setting ?? route.query.setting,
+    setting: settingFromRoute(route).id,
     flavor: Object.entries(flavorPaths).find(([, path]) => path === flavor)?.[0] ?? flavor,
     category: route.params.category ?? route.query.category,
   })

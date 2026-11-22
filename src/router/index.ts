@@ -1,5 +1,7 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 import { sparkleOnEnabled, neverMidnightEnabled } from '@/generator/settingRegistry'
+import { settingFromRoute } from '@/generator/settings'
+import { loadTheme } from '@/styles/themes'
 
 export const routes: RouteRecordRaw[] = [
   { path: '/', component: () => import('@/views/GeneratorView.vue') },
@@ -72,6 +74,11 @@ export const routes: RouteRecordRaw[] = [
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes,
+})
+
+router.beforeResolve(async (to, from) => {
+  const theme = settingFromRoute(to).theme
+  if (theme !== settingFromRoute(from).theme) await loadTheme(theme)
 })
 
 export default router

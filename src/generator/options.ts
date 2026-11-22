@@ -1,6 +1,8 @@
 import type { SettingId } from './settingRegistry'
 import type { NameGender } from '@/data/nameTypes'
 import { GENUS } from '@/builders/types'
+import { randomFrom } from '@/helper/randomFrom'
+import { randomGenus } from '@/helper/randomGenus'
 import { CORPORATION_SIZE } from '@/patterns/cyberpunk/corporations/helpers'
 
 export const cyberpunkFlavors = [
@@ -38,6 +40,12 @@ export interface GenerationOptions {
   corporationSizes?: readonly CORPORATION_SIZE[]
   genus?: NameGender
   corporationSize?: CORPORATION_SIZE
+}
+
+export function selectNameGender(options: GenerationOptions): NameGender {
+  return options.genders
+    ? randomFrom(normalizeSelections(options.genders, givenNameGenders))
+    : (options.genus ?? randomGenus(true))
 }
 
 export function isFlavorEnabled(flavor: Flavor, options: GenerationOptions): boolean {

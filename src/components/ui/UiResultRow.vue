@@ -1,3 +1,11 @@
+<script lang="ts">
+import { defineAsyncComponent } from 'vue'
+
+const UiFashionAttributes = __SPARKLE_ON__
+  ? defineAsyncComponent(() => import('./UiFashionAttributes.vue'))
+  : undefined
+</script>
+
 <script setup lang="ts">
 import type { Generated } from '@/patterns/types'
 import UiScrambleText from './UiScrambleText.vue'
@@ -26,27 +34,24 @@ withDefaults(
               :duration="duration"
               :delay="delay"
           /></strong>
-          <div v-if="result.secondary" class="secondary">
+          <div v-if="result.secondary || result.fashionAttributes" class="secondary">
             <UiScrambleText
+              v-if="result.secondary"
               :text="result.secondary"
               :replay-key="result"
               :duration="duration"
               :delay="delay"
+            />
+            <UiFashionAttributes
+              v-if="UiFashionAttributes && result.fashionAttributes"
+              :attributes="result.fashionAttributes"
             />
           </div>
         </div>
         <div v-if="$slots.actions" class="actions"><slot name="actions" /></div>
       </div>
       <template v-if="showDetails">
-        <div v-if="result.age" class="age">
-          <UiScrambleText
-            :text="result.age"
-            :replay-key="result"
-            :duration="duration"
-            :delay="delay"
-          />
-        </div>
-        <template v-for="field in detailFields" :key="field">
+        <template v-for="field in ['occupation', 'age', ...detailFields] as const" :key="field">
           <div v-if="result[field]" :class="field">
             <UiScrambleText
               :text="result[field]"

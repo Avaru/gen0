@@ -159,8 +159,13 @@ dialog.fit-content {
   height: auto;
 }
 dialog:where([data-theme='sparkle-on'] *) {
-  border-top-color: var(--sparkle-pink);
-  box-shadow: 5px 5px 0 var(--sparkle-cyan);
+  border-top: 1px solid var(--color-border);
+  background:
+    var(--sparkle-foil) 0 0.75rem / 100% 1px no-repeat,
+    var(--sparkle-frame);
+  box-shadow:
+    3px 3px 0 #85ebf0,
+    0 0.5rem 2rem #54114e36;
 }
 dialog:where([data-theme='sparkle-on'] *)::backdrop {
   background: #25132980;
