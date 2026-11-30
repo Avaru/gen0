@@ -108,7 +108,9 @@ const aboutNavigation = computed(() => ({
           custom
         >
           <a :href="href" @click="navigateFromMenu($event, navigate)"
-            ><span class="link-label">Name generator</span></a
+            ><span class="link-label">{{
+              theme === 'nothingness' ? 'Generator' : 'Name generator'
+            }}</span></a
           >
         </RouterLink>
         <RouterLink
@@ -138,6 +140,10 @@ const aboutNavigation = computed(() => ({
           {{ setting.label }}
           <span class="caption-line">{{ setting.caption }}</span>
         </span>
+      </div>
+      <div v-else-if="theme === 'nothingness'" class="nothingness-masthead">
+        <UiBrandTitle />
+        <component :is="isAbout ? 'span' : 'h1'" class="caption">{{ setting.caption }}</component>
       </div>
       <template v-else>
         <UiBrandTitle />
@@ -286,7 +292,7 @@ header::before {
   }
 }
 @media (max-width: 47.999rem) {
-  h1.caption {
+  h1.caption:where([tabindex]) {
     flex-basis: 100%;
     max-width: calc(100% - 11rem);
     margin-right: 11rem;

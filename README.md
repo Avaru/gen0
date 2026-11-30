@@ -13,6 +13,8 @@ npm run dev
 
 For local Sparkle On, add `SETTING_SPARKLE_ON=true` to the ignored `.env.local` and restart Vite. Choose **Setting → Sparkle On** to open Designers.
 
+For Songs and Life, enable `SETTING_NOTHINGNESS=true` in `.env.local`, restart Vite, and choose **Setting → Nothingness**.
+
 ## Check and build
 
 ```sh

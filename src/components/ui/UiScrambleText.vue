@@ -34,8 +34,14 @@ function stop() {
 
 function reveal() {
   stop()
-  // Only start after checking the user's current motion preference.
-  if (!media || media.matches || !props.text || props.duration <= 0) return
+  if (
+    !media ||
+    media.matches ||
+    theme.value === 'nothingness' ||
+    !props.text ||
+    props.duration <= 0
+  )
+    return
   const letters = Array.from(props.text)
   const { symbols } = props
   const duration = typing.value

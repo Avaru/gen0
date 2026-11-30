@@ -46,6 +46,7 @@ const showRunnerActions = computed(
 const showMothershipActions = computed(
   () => props.setting === 'mothership' && props.category === 'generic',
 )
+const showResultHeading = computed(() => props.setting !== 'nothingness')
 const hasDetails = computed(() =>
   props.results.some(
     (result) =>
@@ -83,7 +84,8 @@ defineExpose({
     const name = list.value?.querySelector<HTMLElement>('li strong')
     if (!name) return
     const bounds = name.getBoundingClientRect()
-    if (bounds.top < 0 || bounds.bottom > window.innerHeight) scrollToContent(name, 'nearest')
+    if (bounds.top < 0 || bounds.bottom > window.innerHeight)
+      scrollToContent(name, 'nearest', props.setting === 'nothingness')
   },
 })
 </script>
@@ -91,9 +93,13 @@ defineExpose({
   <p class="status" role="status" aria-atomic="true">
     {{ busy ? 'Generating names…' : (announcement ?? (results.length ? 'Names updated.' : '')) }}
   </p>
-  <UiGeneratorPanel aria-labelledby="results-heading" :aria-busy="busy">
-    <div class="heading">
-      <h1 id="results-heading" class="generator-heading">{{ label }}</h1>
+  <UiGeneratorPanel
+    :aria-labelledby="showResultHeading ? 'results-heading' : undefined"
+    :aria-label="showResultHeading ? undefined : label"
+    :aria-busy="busy"
+  >
+    <div v-if="showResultHeading || hasDetails" class="heading">
+      <h1 v-if="showResultHeading" id="results-heading" class="generator-heading">{{ label }}</h1>
       <UiToggle
         v-if="hasDetails"
         class="details-toggle"

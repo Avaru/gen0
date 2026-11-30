@@ -13,6 +13,12 @@ Compose fictional results from human-made fragments rather than inventing list e
 
 Runner results include an archetype linked to their main profession and a random CBR+PNK angle. Sheet generation and portrait prompts reuse that result; see [character sheets](0005-character-sheets-and-sharing.md) and [portrait prompts](0002-interface-and-navigation.md#sheet-navigation-and-portrait-prompts).
 
+## Nothingness and Puppies
+
+Songs opens by default. When the setting is enabled, old Cyberpunk Prog songs links redirect to its generator or About page. Three title patterns each have a 30% chance. In the Beneath or Inside pattern, the final noun gets a determiner 20% of the time. A numbered title with a subtitle has a 10% chance and adds an adjective to the subtitle half the time. A countable noun ending an `of` phrase or an action title has equal chances of taking `the` or using its plural. The word lists, plural forms, and part numbers live in `src/data/prog-songs.ts`.
+
+Life uses `/nothingness/life`. Each result picks one of the 16 events in `src/data/life-events.ts`, filling in given names, a PhD subject, an A or AA corporation, or a street as needed. People and pets share the British, US American, Spanish, Russian, and German given-name pools. The puppies get two distinct names, and a roleplaying group gets three or four. The organ donation, flat, and debt events can use “finally,” end with “after three, four, or five years,” or omit the timing. Existing Existence links redirect to the corresponding Life page.
+
 ## Mothership
 
 Characters use `/mothership/generic`; Details includes the existing Generic Cyberpunk appearance line. Starting skills and scores belong to the same temporary character result, as described in [character sheets](0005-character-sheets-and-sharing.md#mothership-mini-sheet).

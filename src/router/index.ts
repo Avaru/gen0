@@ -1,5 +1,9 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
-import { sparkleOnEnabled, neverMidnightEnabled } from '@/generator/settingRegistry'
+import {
+  sparkleOnEnabled,
+  neverMidnightEnabled,
+  nothingnessEnabled,
+} from '@/generator/settingRegistry'
 import { settingFromRoute } from '@/generator/settings'
 import { loadTheme } from '@/styles/themes'
 
@@ -50,6 +54,36 @@ export const routes: RouteRecordRaw[] = [
           path: '/sparkle-on/:category?',
           meta: { setting: 'sparkle-on' },
           component: () => import('@/views/GeneratorView.vue'),
+        },
+      ]
+    : []),
+  ...(nothingnessEnabled
+    ? [
+        {
+          path: '/nothingness/:category/about',
+          meta: { setting: 'nothingness' },
+          component: () => import('@/views/AboutView.vue'),
+        },
+        {
+          path: '/nothingness/:category?',
+          meta: { setting: 'nothingness' },
+          component: () => import('@/views/GeneratorView.vue'),
+        },
+        {
+          path: '/nothingness/existence',
+          redirect: '/nothingness/life',
+        },
+        {
+          path: '/nothingness/existence/about',
+          redirect: '/nothingness/life/about',
+        },
+        {
+          path: '/cyberpunk/:flavor(generic|shadowrun|cp77)?/prog-songs',
+          redirect: '/nothingness/prog-songs',
+        },
+        {
+          path: '/cyberpunk/:flavor(generic|shadowrun|cp77)/prog-songs/about',
+          redirect: '/nothingness/prog-songs/about',
         },
       ]
     : []),

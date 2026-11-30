@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { GENUS } from '@/builders/types'
 import { availableCategories } from '@/generator/categories'
 import { getSetting } from '@/generator/settingRegistry'
@@ -17,11 +17,23 @@ const emit = defineEmits<{
   generate: []
 }>()
 const generationClicks = ref(0)
+watch(
+  () => props.settings.setting,
+  () => {
+    generationClicks.value = 0
+  },
+)
 function generate() {
   if (props.busy) return
   generationClicks.value++
   emit('generate')
 }
+function chooseCategory(id: string) {
+  if (props.busy) return
+  if (props.settings.category === id) emit('generate')
+  else emit('update', { category: id })
+}
+const showCategoryButtons = computed(() => props.settings.setting === 'nothingness')
 const available = computed(() =>
   availableCategories({ setting: props.settings.setting, flavor: props.settings.flavor }),
 )
@@ -54,7 +66,7 @@ const sizeOptions = [
       @update:model-value="emit('update', { flavor: $event })"
     />
     <UiCategoryPicker
-      v-if="available.length > 1"
+      v-if="!showCategoryButtons && available.length > 1"
       :model-value="settings.category"
       :options="available"
       @update:model-value="emit('update', { category: $event })"
@@ -78,7 +90,29 @@ const sizeOptions = [
       :options="sizeOptions"
       @update:model-value="emit('update', { size: $event })"
     />
-    <UiButton type="submit" :disabled="busy" :aria-busy="busy" :activation="generationClicks">
+    <div
+      v-if="showCategoryButtons"
+      class="nothingness-categories"
+      role="group"
+      aria-label="Category"
+    >
+      <UiButton
+        v-for="item in available"
+        :key="item.id"
+        :aria-pressed="settings.category === item.id"
+        :aria-disabled="busy"
+        @click="chooseCategory(item.id)"
+      >
+        {{ item.label }}
+      </UiButton>
+    </div>
+    <UiButton
+      v-else
+      type="submit"
+      :disabled="busy"
+      :aria-busy="busy"
+      :activation="generationClicks"
+    >
       Generate names
     </UiButton>
   </UiGeneratorPanel>

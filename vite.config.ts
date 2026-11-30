@@ -24,6 +24,7 @@ function settingFlags(mode: string) {
   return {
     __NEVER_MIDNIGHT__: JSON.stringify(env.SETTING_NEVER_MIDNIGHT === 'true'),
     __SPARKLE_ON__: JSON.stringify(env.SETTING_SPARKLE_ON === 'true'),
+    __NOTHINGNESS__: JSON.stringify(env.SETTING_NOTHINGNESS === 'true'),
   }
 }
 

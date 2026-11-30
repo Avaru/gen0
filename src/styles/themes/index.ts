@@ -1,7 +1,13 @@
 import type { InjectionKey, Ref } from 'vue'
 
 /** Themes define appearance independently of content flavors. */
-export const themes = ['cyberpunk', 'never-midnight', 'mothership', 'sparkle-on'] as const
+export const themes = [
+  'cyberpunk',
+  'never-midnight',
+  'mothership',
+  'sparkle-on',
+  'nothingness',
+] as const
 export type Theme = (typeof themes)[number]
 export const themeKey: InjectionKey<Readonly<Ref<Theme>>> = Symbol('theme')
 
@@ -26,6 +32,12 @@ const themeStyles: Partial<Record<Theme, ThemeStyles>> = {
         load: () => import('./sparkle-on.css'),
         fonts:
           'Barlow:wght@600;700&family=Barlow+Semi+Condensed:wght@400;600;700&family=Bodoni+Moda:ital,opsz,wght@1,6..96,600&family=Orbitron:wght@600;800',
+      }
+    : undefined,
+  nothingness: __NOTHINGNESS__
+    ? {
+        load: () => import('./nothingness.css'),
+        fonts: 'Inter:wght@200&family=Mrs+Saint+Delafield',
       }
     : undefined,
 }

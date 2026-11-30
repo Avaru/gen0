@@ -1,11 +1,16 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
+import { settingFromRoute } from '@/generator/settings'
 import { usePreferencesStore } from '@/stores/preferences'
 import UiToggle from '@/components/ui/UiToggle.vue'
 import UiScrambleText from '@/components/ui/UiScrambleText.vue'
 
 const route = useRoute()
+const showCorpModeSwitch = computed(() => {
+  const { id } = settingFromRoute(route)
+  return id === 'cyberpunk' || id === 'never-midnight'
+})
 const preferences = usePreferencesStore()
 const corpModeSwitch = ref(preferences.soullessCorpMode)
 let corpModeToggles: number[] = []
@@ -28,7 +33,7 @@ function toggleCorpMode(enabled: boolean) {
 <template>
   <div class="about-page">
     <UiToggle
-      v-if="route.meta.setting !== 'mothership' && route.meta.setting !== 'sparkle-on'"
+      v-if="showCorpModeSwitch"
       :model-value="corpModeSwitch"
       @update:model-value="toggleCorpMode"
       class="corp-mode"

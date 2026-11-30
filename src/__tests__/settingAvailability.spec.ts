@@ -50,3 +50,34 @@ describe('Sparkle On build flag', () => {
     },
   )
 })
+
+describe('Nothingness build flag', () => {
+  it.each([false, true])(
+    'registers Nothingness only when the flag is true (%s)',
+    async (enabled) => {
+      vi.stubGlobal('__NOTHINGNESS__', enabled)
+      vi.resetModules()
+      const { getSetting, settings } = await import('@/generator/settingRegistry')
+      const { availableCategories } = await import('@/generator/categories')
+      const { cyberpunkFlavors } = await import('@/generator/options')
+      const { routes } = await import('@/router')
+
+      expect(settings.some(({ id }) => id === 'nothingness')).toBe(enabled)
+      expect(routes.filter(({ path }) => path.startsWith('/nothingness'))).toHaveLength(
+        enabled ? 4 : 0,
+      )
+      expect(
+        routes.filter(({ path }) => path.includes('/cyberpunk/') && path.includes('prog-songs')),
+      ).toHaveLength(enabled ? 2 : 0)
+      for (const { id: flavor } of cyberpunkFlavors) {
+        expect(availableCategories({ flavor }).map(({ id }) => id)).not.toContain('prog-songs')
+      }
+      const setting = getSetting('nothingness')
+      expect(setting.id).toBe(enabled ? 'nothingness' : 'cyberpunk')
+      expect(setting.defaultCategory).toBe(enabled ? 'prog-songs' : 'runners')
+      expect(availableCategories({ setting: 'nothingness' }).map(({ id }) => id)).toEqual(
+        enabled ? ['prog-songs', 'life'] : availableCategories().map(({ id }) => id),
+      )
+    },
+  )
+})

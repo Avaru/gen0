@@ -14,7 +14,11 @@ import CharacterView from '../views/CharacterView.vue'
 import MothershipCharacterView from '../views/MothershipCharacterView.vue'
 import { encodeMothershipCharacter } from '@/helper/mothershipCharacterLink'
 import { generateMothershipSheet } from '@/patterns/mothership/character'
-import { sparkleOnEnabled, neverMidnightEnabled } from '@/generator/settingRegistry'
+import {
+  sparkleOnEnabled,
+  neverMidnightEnabled,
+  nothingnessEnabled,
+} from '@/generator/settingRegistry'
 import { createTestPinia as createPinia } from './helpers/pinia'
 
 enableAutoUnmount(afterEach)
@@ -74,6 +78,93 @@ async function setup(url = '/', attachTo?: HTMLElement) {
 }
 
 describe('name generator interface', () => {
+  it.runIf(nothingnessEnabled)(
+    'switches and regenerates Nothingness categories directly without motion',
+    async () => {
+      const { wrapper, router } = await setup('/cyberpunk/shadowrun/runners')
+      await wrapper.get('form').trigger('submit')
+      await flushPromises()
+      expect(wrapper.get('form button[type="submit"]').classes()).toContain('pulse-a')
+      await wrapper.get('nav button[aria-haspopup="dialog"]').trigger('click')
+      const option = wrapper.get('[data-setting="nothingness"]')
+      expect(option.text()).toBe('Nothingness')
+      await option.trigger('click')
+      await flushPromises()
+
+      expect(router.currentRoute.value.path).toBe('/nothingness/prog-songs')
+      expect(wrapper.get('.shell').attributes('data-theme')).toBe('nothingness')
+      expect(wrapper.get('.nothingness-masthead .caption').text()).toBe('Nothingness and Puppies')
+      expect(wrapper.get('.nothingness-masthead .brand').text()).toBe('gen0')
+      expect(wrapper.find('#results-heading').exists()).toBe(false)
+      expect(wrapper.find('section[aria-label="Songs"]').exists()).toBe(true)
+      expect(wrapper.find('#category').exists()).toBe(false)
+      expect(wrapper.find('input[name="flavor"]').exists()).toBe(false)
+      expect(wrapper.findAll('li strong')).toHaveLength(10)
+      const buttons = wrapper.get('[role="group"][aria-label="Category"]')
+      const songs = buttons.get('button[aria-pressed="true"]')
+      const life = buttons.get('button[aria-pressed="false"]')
+      expect(songs.text()).toBe('Songs')
+      expect(life.text()).toBe('Life')
+      await songs.trigger('click')
+      await flushPromises()
+      expect(songs.classes().some((name) => name.startsWith('pulse-'))).toBe(false)
+      expect(wrapper.find('.scramble.animating').exists()).toBe(false)
+
+      await life.trigger('click')
+      await flushPromises()
+      expect(router.currentRoute.value.path).toBe('/nothingness/life')
+      expect(life.attributes('aria-pressed')).toBe('true')
+      expect(songs.attributes('aria-pressed')).toBe('false')
+      expect(wrapper.findAll('section[aria-label="Life"] li strong')).toHaveLength(10)
+      expect(wrapper.findAll('li strong').map((item) => item.text())).not.toContain('event')
+      await wrapper.get('button[aria-controls="generated-results"]').trigger('click')
+      await flushPromises()
+      expect(wrapper.findAll('li strong')).toHaveLength(30)
+      await life.trigger('click')
+      await flushPromises()
+      expect(wrapper.findAll('section[aria-label="Life"] li strong')).toHaveLength(10)
+
+      router.back()
+      await flushPromises()
+      expect(router.currentRoute.value.path).toBe('/nothingness/prog-songs')
+      expect(songs.attributes('aria-pressed')).toBe('true')
+      router.back()
+      await flushPromises()
+      expect(router.currentRoute.value.path).toBe('/cyberpunk/shadowrun/runners')
+      expect(wrapper.get('.shell').attributes('data-theme')).toBe('cyberpunk')
+      expect(wrapper.get('#results-heading').text()).toBe('Runners')
+      const generateNames = wrapper.get('form button[type="submit"]')
+      expect(generateNames.classes().some((name) => name.startsWith('pulse-'))).toBe(false)
+      await wrapper.get('form').trigger('submit')
+      await flushPromises()
+      expect(generateNames.classes()).toContain('pulse-a')
+
+      await router.push('/cyberpunk/cp77/prog-songs')
+      await flushPromises()
+      expect(router.currentRoute.value.path).toBe('/nothingness/prog-songs')
+      await router.push('/nothingness')
+      await flushPromises()
+      expect(router.currentRoute.value.path).toBe('/nothingness/prog-songs')
+      expect(wrapper.findAll('li strong')).toHaveLength(10)
+
+      await router.push('/nothingness/existence')
+      await flushPromises()
+      expect(router.currentRoute.value.path).toBe('/nothingness/life')
+      expect(wrapper.findAll('section[aria-label="Life"] li strong')).toHaveLength(10)
+      await router.push('/nothingness/existence/about')
+      await flushPromises()
+      expect(router.currentRoute.value.path).toBe('/nothingness/life/about')
+      expect(wrapper.find('.corp-mode').exists()).toBe(false)
+      await router.push('/about?setting=nothingness&category=life')
+      await flushPromises()
+      expect(wrapper.get('.shell').attributes('data-theme')).toBe('nothingness')
+      expect(wrapper.find('.corp-mode').exists()).toBe(false)
+      await router.push('/about')
+      await flushPromises()
+      expect(wrapper.find('.corp-mode').exists()).toBe(true)
+    },
+  )
+
   it('switches to Mothership and restores the Cyberpunk theme with browser Back', async () => {
     const { wrapper, router } = await setup('/cyberpunk/shadowrun/runners')
     await wrapper.get('nav button[aria-haspopup="dialog"]').trigger('click')

@@ -12,7 +12,7 @@
 }
 @media (min-width: 56rem) {
   .workspace {
-    grid-template-columns: 23rem minmax(0, 1fr);
+    grid-template-columns: var(--workspace-columns, 23rem minmax(0, 1fr));
     gap: var(--space-8);
   }
 }

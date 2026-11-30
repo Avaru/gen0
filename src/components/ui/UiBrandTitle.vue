@@ -31,6 +31,7 @@ const mothership = computed(() => theme.value === 'mothership')
           fixed-layout
         />0</template
       ><template v-else-if="mothership">{{ 'gen ' }}<span class="brand-zero">0</span></template
+      ><template v-else-if="theme === 'nothingness'">gen0</template
       ><template v-else>gen 0</template></span
     >
   </span>
@@ -51,7 +52,7 @@ const mothership = computed(() => theme.value === 'mothership')
 }
 .ink {
   position: relative;
-  text-shadow: 2px 0 var(--color-page);
+  text-shadow: var(--wordmark-shadow, 2px 0 var(--color-page));
 }
 .glitch-layers {
   position: absolute;
