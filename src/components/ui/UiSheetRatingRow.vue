@@ -7,7 +7,7 @@ defineProps<{ kind: 'approach' | 'skill'; rating: SheetRating; glitched?: boolea
   <div class="sheet-rating-row" :class="kind" :data-state="glitched ? 'glitched' : (rating ?? 0)">
     <slot />
     <span class="rating-number" :data-rating="rating ?? 0" aria-hidden="true">
-      <span>{{ rating ?? 0 }}</span>
+      {{ rating ?? 0 }}
     </span>
   </div>
 </template>
@@ -95,53 +95,31 @@ defineProps<{ kind: 'approach' | 'skill'; rating: SheetRating; glitched?: boolea
 }
 @media screen {
   .sheet-rating-row {
-    --number-width: 3.5rem;
+    --number-width: 3rem;
     padding-right: calc(var(--row-padding) + var(--number-width) + var(--space-2));
   }
   .approach {
-    --number-width: 3rem;
     grid-template-columns: minmax(0, 1fr);
   }
   .rating-number {
     position: absolute;
-    inset: var(--row-padding) var(--row-padding) var(--row-padding) auto;
+    right: var(--row-padding);
+    bottom: var(--row-padding);
     width: var(--number-width);
-    container-type: size;
-    display: grid;
-    place-content: end;
+    display: block;
+    text-align: center;
     font-family: var(--font-display);
     font-weight: var(--theme-heading-weight);
+    font-size: 6.75rem;
     line-height: 1;
-    pointer-events: none;
-  }
-  .rating-number > span {
-    font-size: min(140cqh, var(--digit-limit, 360cqw));
     text-box: trim-both cap alphabetic;
-    transform-origin: right;
-    scale: 0.6 1;
-    /* Trim the display font's side bearing to align the ink with the buttons. */
-    transform: translateX(0.023em);
-  }
-  @container (aspect-ratio > 3 / 5) {
-    .rating-number > span {
-      scale: none;
-    }
-  }
-  @container (aspect-ratio < 7 / 20) {
-    .rating-number > span {
-      --digit-limit: 520cqw;
-      scale: 0.42 1;
-    }
-  }
-  .rating-number[data-rating='2'] > span {
-    transform: translateX(0.013em);
+    pointer-events: none;
   }
   .rating-number[data-rating='0'] {
     color: var(--row-muted);
     opacity: 0.35;
-  }
-  .rating-number[data-rating='0'] > span {
-    font-size: min(137cqh, var(--digit-limit, 360cqw));
+    /* The rounded zero extends above and below the other digits. */
+    font-size: 6.5rem;
     margin-bottom: 0.012em;
   }
 }
