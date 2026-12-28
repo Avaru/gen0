@@ -227,6 +227,107 @@ describe('editable CBR+PNK sheet', () => {
     )
   })
 
+  it('shows the Approach split until complete and warns only when a point must be removed', async () => {
+    const wrapper = mount(CharacterView, { global: { plugins: [createPinia()] } })
+    const card = wrapper.get('.approaches')
+    const set = (rating: string, checked = true) =>
+      card.get(`[aria-label="${rating}"]`).setValue(checked)
+    expect(card.get('output').text()).toBe('2 / 1 / 1 / 0')
+    expect(card.attributes('data-state')).toBe('empty')
+    await set('Smart rating 2')
+    await set('Aggressive rating 2')
+    expect(card.attributes('data-state')).toBe('red')
+    expect(card.get('output').text()).toBe('2 / 1 / 1 / 0')
+    await set('Aggressive rating 2', false)
+    expect(card.attributes('data-state')).toBe('empty')
+    expect(card.find('output').exists()).toBe(true)
+    await set('Stealthy rating 1')
+    expect(card.find('output').exists()).toBe(false)
+    expect(card.find('[aria-label="No limits for Approaches"]').exists()).toBe(false)
+    expect(card.attributes('data-state')).toBe('empty')
+    await set('Smart rating 2', false)
+    expect(card.attributes('data-state')).toBe('empty')
+    await set('Empathic rating 1')
+    expect(card.attributes('data-state')).toBe('red')
+    expect(card.get('output').text()).toBe('2 / 1 / 1 / 0')
+  })
+
+  it('shows spent skill and expertise points except at 8 and turns red only above 8', async () => {
+    const wrapper = mount(CharacterView, { global: { plugins: [createPinia()] } })
+    const card = wrapper.get('.skills')
+    const counter = '.skill-heading output'
+    expect(card.get(counter).text()).toBe('0/8 pts')
+    for (const skill of ['Analyze', 'Athletics', 'Coding']) {
+      await card.get(`[aria-label="${skill} rating 2"]`).setValue(true)
+    }
+    await card.get('[aria-label="Coding expertise: Hack"]').setValue(true)
+    const custom = card.get('[aria-label="Analyze custom expertise"]')
+    await custom.setValue('   ')
+    expect(card.get(counter).text()).toBe('7/8 pts')
+    expect(card.attributes('data-state')).toBe('empty')
+    await custom.setValue('User expertise')
+    expect(card.find(counter).exists()).toBe(false)
+    expect(card.find('[aria-label="No limits for Skills"]').exists()).toBe(false)
+    expect(card.attributes('data-state')).toBe('empty')
+    await card.get('[aria-label="Coding expertise: Compile"]').setValue(true)
+    expect(card.get(counter).text()).toBe('9/8 pts')
+    expect(card.attributes('data-state')).toBe('red')
+    await custom.setValue('')
+    expect(card.find(counter).exists()).toBe(false)
+    expect(card.attributes('data-state')).toBe('empty')
+  })
+
+  it('hides and restores each limit independently without changing the ratings', async () => {
+    const pinia = createPinia()
+    const wrapper = mount(CharacterView, { global: { plugins: [pinia] } })
+    const store = useCharacterStore(pinia)
+    const approaches = wrapper.get('.approaches')
+    const skills = wrapper.get('.skills')
+    const approachSwitch = '[aria-label="No limits for Approaches"]'
+    const skillSwitch = '[aria-label="No limits for Skills"]'
+    expect(approaches.get(approachSwitch).element).toHaveProperty('checked', false)
+    expect(skills.get(skillSwitch).element).toHaveProperty('checked', false)
+    store.sheet.attributeRatings.forEach((row) => (row.value = 1))
+    store.sheet.skillRatings.slice(0, 5).forEach((row) => (row.value = 2))
+    await flushPromises()
+    expect(approaches.attributes('data-state')).toBe('red')
+    expect(skills.attributes('data-state')).toBe('red')
+    await approaches.get(approachSwitch).setValue(true)
+    expect(approaches.find('output').exists()).toBe(false)
+    expect(approaches.attributes('data-state')).toBe('empty')
+    expect(skills.get('output').text()).toBe('10/8 pts')
+    expect(skills.attributes('data-state')).toBe('red')
+    await skills.get(skillSwitch).setValue(true)
+    expect(skills.find('output').exists()).toBe(false)
+    expect(skills.attributes('data-state')).toBe('empty')
+    await approaches.get(approachSwitch).setValue(false)
+    expect(approaches.get('output').text()).toBe('2 / 1 / 1 / 0')
+    expect(approaches.attributes('data-state')).toBe('red')
+    expect(skills.find('output').exists()).toBe(false)
+    await skills.get(skillSwitch).setValue(false)
+    expect(skills.get('output').text()).toBe('10/8 pts')
+    expect(skills.attributes('data-state')).toBe('red')
+  })
+
+  it.each([
+    {
+      title: 'Approaches',
+      ratings: ['Smart rating 2', 'Aggressive rating 1', 'Stealthy rating 1'],
+    },
+    {
+      title: 'Skills',
+      ratings: ['Analyze rating 2', 'Athletics rating 2', 'Coding rating 2', 'Influence rating 2'],
+    },
+  ])('keeps the active $title switch available at the target', async ({ title, ratings }) => {
+    const wrapper = mount(CharacterView, { global: { plugins: [createPinia()] } })
+    const toggle = `[aria-label="No limits for ${title}"]`
+    await wrapper.get(toggle).setValue(true)
+    for (const rating of ratings) await wrapper.get(`[aria-label="${rating}"]`).setValue(true)
+    expect(wrapper.get(toggle).element).toHaveProperty('checked', true)
+    await wrapper.get(toggle).setValue(false)
+    expect(wrapper.find(toggle).exists()).toBe(false)
+  })
+
   it('keeps expertise typing updates within its own skill row', async () => {
     const updates: string[] = []
     const wrapper = mount(CharacterView, {
@@ -955,7 +1056,7 @@ describe('editable CBR+PNK sheet', () => {
       wrapper.findAll('[data-choice]').map((option) => option.attributes('data-choice')),
     ).toEqual(cbrPnkCatalogue.archetypes.map((item) => item.id))
     expect(wrapper.findAll('input[type="number"]')).toHaveLength(0)
-    expect(wrapper.findAll('input[type="checkbox"]')).toHaveLength(111)
+    expect(wrapper.findAll('input[type="checkbox"]')).toHaveLength(113)
     expect(wrapper.findAll('input[type="text"]')).toHaveLength(15)
     expect(wrapper.findAll('.augmentation-row textarea')).toHaveLength(3)
     for (const input of wrapper.findAll('input, textarea')) {

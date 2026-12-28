@@ -2,9 +2,23 @@ import type { CharacterSheet } from '@/data/characters/types'
 import { p } from '@/helper/prob'
 import { randomFrom } from '@/helper/randomFrom'
 
-/** Move one point within a freshly copied profile, retaining its total and rating limit. */
-export function varyRatings(ratings: CharacterSheet['attributeRatings']): void {
-  if (!p(0.2)) return
+const variationChance = 0.2
+
+/** Swap a 1 with a 0 or 2 so exactly one point moves and the Approach split stays intact. */
+export function varyApproaches(ratings: CharacterSheet['attributeRatings']): void {
+  if (!p(variationChance)) return
+  const ones = ratings.filter((row) => row.value === 1)
+  const others = ratings.filter((row) => row.value === 0 || row.value === 2)
+  if (!ones.length || !others.length) return
+  const one = randomFrom(ones)
+  const other = randomFrom(others)
+  one.value = other.value
+  other.value = 1
+}
+
+/** Move one skill point within a freshly copied profile, retaining its total and rating limit. */
+export function varySkills(ratings: CharacterSheet['skillRatings']): void {
+  if (!p(variationChance)) return
   const donors = ratings.filter(
     (row) =>
       (row.value === 1 || row.value === 2) &&

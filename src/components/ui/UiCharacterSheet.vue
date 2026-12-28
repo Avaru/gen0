@@ -3,6 +3,7 @@ import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref, useTemplat
 import type { Attribute, CharacterSheet, Skill, System } from '@/data/characters/types'
 import UiWorkspace from './UiWorkspace.vue'
 import UiSheetCard from './UiSheetCard.vue'
+import UiRatingLimit from './UiRatingLimit.vue'
 import UiApproachRow from './UiApproachRow.vue'
 import UiSkillRow from './UiSkillRow.vue'
 import UiExpertiseRule from './UiExpertiseRule.vue'
@@ -57,6 +58,25 @@ const skillRows = computed(() => {
     return rating && expertise ? [{ skill, rating, expertise }] : []
   })
 })
+
+const noApproachLimits = ref(false)
+const approachSplit = [2, 1, 1, 0]
+const approachStatus = computed(() => {
+  // Compare highest to lowest so the order of the four Approaches doesn't matter.
+  const values = approachRows.value.map(({ rating }) => rating.value ?? 0).sort((a, b) => b - a)
+  if (approachSplit.some((target, i) => (values[i] ?? 0) > target)) return 'over'
+  return approachSplit.every((target, i) => values[i] === target) ? 'complete' : 'incomplete'
+})
+
+const noSkillLimits = ref(false)
+const skillPointLimit = 8
+const skillPoints = computed(() =>
+  skillRows.value.reduce(
+    (total, { rating, expertise }) =>
+      total + (rating.value ?? 0) + expertise.values.length + (expertise.custom?.trim() ? 1 : 0),
+    0,
+  ),
+)
 
 const desktopMedia = window.matchMedia('(min-width: 56rem)')
 const printMedia = window.matchMedia('print')
@@ -133,10 +153,21 @@ onBeforeUnmount(() => {
           :title="system.attributeLabel"
           heading-id="approaches-heading"
           edge="hot"
+          :state="!noApproachLimits && approachStatus === 'over' ? 'red' : 'empty'"
         >
           <template #title-extra
             ><span class="print-skills-label"> // {{ system.skillLabel }}</span></template
           >
+          <template #heading-extra>
+            <UiRatingLimit
+              v-model="noApproachLimits"
+              :title="system.attributeLabel"
+              :complete="approachStatus === 'complete'"
+              output-label="Target Approach ratings in any order"
+            >
+              {{ approachSplit.join(' / ') }}
+            </UiRatingLimit>
+          </template>
           <UiApproachRow
             v-for="row in approachRows"
             :key="row.attribute.id"
@@ -154,8 +185,19 @@ onBeforeUnmount(() => {
           :title="system.skillLabel"
           heading-id="skills-heading"
           heading-class="skill-heading"
+          :state="!noSkillLimits && skillPoints > skillPointLimit ? 'red' : 'empty'"
         >
-          <template #heading-extra><UiExpertiseRule /></template>
+          <template #heading-extra>
+            <UiRatingLimit
+              v-model="noSkillLimits"
+              :title="system.skillLabel"
+              :complete="skillPoints === skillPointLimit"
+              output-label="Skill and expertise points spent"
+            >
+              {{ skillPoints }}/{{ skillPointLimit }} pts
+            </UiRatingLimit>
+            <UiExpertiseRule />
+          </template>
           <UiSkillRow
             v-for="row in skillRows"
             :key="row.skill.id"
@@ -277,5 +319,10 @@ onBeforeUnmount(() => {
 }
 .print-expertise-rule {
   display: none;
+}
+@media screen and (min-width: 56rem) {
+  .approaches {
+    --font-sheet-heading-size: 2.875rem;
+  }
 }
 </style>

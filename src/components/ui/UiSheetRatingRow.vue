@@ -17,6 +17,8 @@ defineProps<{ kind: 'approach' | 'skill'; rating: SheetRating; glitched?: boolea
   --rating-fill: var(--color-surface);
   --row-name: var(--theme-name-color);
   --row-muted: var(--color-muted);
+  --control-focus-color: var(--color-focus);
+  color: var(--color-text);
   position: relative;
   display: grid;
   min-width: 0;

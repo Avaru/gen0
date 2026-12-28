@@ -9,7 +9,7 @@ import {
   cbrPnkGearColumns,
 } from '@/data/characters/cbr-pnk-sheet'
 import { composeAugmentation } from '@/patterns/cyberpunk/augmentations/augmentations'
-import { varyRatings } from '@/patterns/cyberpunk/runners/ratings'
+import { varyApproaches, varySkills } from '@/patterns/cyberpunk/runners/ratings'
 import { DATA, load } from '@/builders/load'
 import type { GenerationOptions } from '@/generator/options'
 import { randomFrom } from '@/helper/randomFrom'
@@ -222,8 +222,8 @@ export const useCharacterStore = defineStore('character', () => {
       }),
     }
     if (profile && options.bitRandom) {
-      varyRatings(sheet.value.attributeRatings)
-      varyRatings(sheet.value.skillRatings)
+      varyApproaches(sheet.value.attributeRatings)
+      varySkills(sheet.value.skillRatings)
     }
     const archetypeId = sheet.value.runner.archetypeId
     const eligibleAugmentations = load(DATA.AUGMENTATIONS, options).filter(

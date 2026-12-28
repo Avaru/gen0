@@ -1,9 +1,15 @@
 <script setup lang="ts">
-defineProps<{ modelValue: boolean; label: string; hazard?: boolean; inputLabel?: string }>()
+defineProps<{
+  modelValue: boolean
+  label: string
+  hazard?: boolean
+  compact?: boolean
+  inputLabel?: string
+}>()
 defineEmits<{ 'update:modelValue': [value: boolean] }>()
 </script>
 <template>
-  <label :class="{ hazard }">
+  <label :class="{ hazard, compact }">
     <input
       type="checkbox"
       :aria-label="inputLabel ?? label"
@@ -51,9 +57,9 @@ input {
   width: 2.25rem;
   height: 1.25rem;
   padding: 2px;
-  border: 1px solid var(--color-control-border);
+  border: 1px solid var(--toggle-border, var(--color-control-border));
   border-radius: var(--radius-sm);
-  background: var(--color-subtle);
+  background: var(--toggle-fill, var(--color-subtle));
 }
 .track::after {
   transition: var(--control-color-transition);
@@ -61,11 +67,11 @@ input {
   width: 0.75rem;
   height: 0.75rem;
   border-radius: var(--radius-sm);
-  background: var(--color-muted);
+  background: var(--toggle-thumb, var(--color-muted));
 }
 input:checked + .track {
-  background: var(--color-accent);
-  border-color: var(--color-accent);
+  background: var(--toggle-checked-fill, var(--color-accent));
+  border-color: var(--toggle-checked-fill, var(--color-accent));
 }
 input:checked + .track::after {
   margin-left: auto;
@@ -92,6 +98,21 @@ label:not(.hazard):not(:active):is(:hover, :has(input:focus-visible)) .track {
 input:focus-visible + .track {
   outline: var(--control-focus-width) solid var(--control-focus-color, var(--color-focus));
   outline-offset: 3px;
+}
+label.compact {
+  --control-height: 1.5rem;
+  --line-height-choice: 1;
+  flex-direction: row;
+  gap: var(--space-2);
+  color: inherit;
+}
+label.compact > .track {
+  width: 1.875rem;
+  height: 1rem;
+}
+label.compact > .track::after {
+  width: 0.625rem;
+  height: 0.625rem;
 }
 label.hazard {
   flex-direction: row;

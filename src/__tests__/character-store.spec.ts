@@ -167,6 +167,7 @@ describe('archetype rating variation', () => {
       chance.mockClear().mockReturnValueOnce(approaches).mockReturnValueOnce(skills)
       vi.spyOn(Math, 'random').mockReturnValue(0)
       store.applyArchetype({ bitRandom: true })
+      expect(store.sheet.attributeRatings.map((row) => row.value).sort()).toEqual([0, 1, 1, 2])
       expect(chance.mock.calls.filter(([value]) => value === 0.2)).toEqual([[0.2], [0.2]])
       for (const [key, varied] of [
         ['attributeRatings', approaches],

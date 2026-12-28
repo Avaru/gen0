@@ -15,7 +15,7 @@ import UiSheetSymbol from './UiSheetSymbol.vue'
   max-width: 19rem;
   margin-left: auto;
   text-align: right;
-  color: var(--color-muted);
+  color: var(--card-muted);
   font-size: var(--font-sheet-rule-size);
   line-height: 1.35;
 }

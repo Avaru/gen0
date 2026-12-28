@@ -28,6 +28,7 @@ withDefaults(
 .sheet-card {
   --card-fill: var(--theme-panel-fill);
   --card-ink: var(--color-text);
+  --card-muted: var(--color-muted);
   --card-title: var(--theme-title-color);
   --card-title-shadow: var(--theme-heading-shadow);
   position: relative;
@@ -56,6 +57,7 @@ withDefaults(
 }
 .sheet-card:not([data-state='empty']) {
   --card-ink: var(--color-on-accent);
+  --card-muted: var(--card-ink);
   --sheet-symbol-ink: #000;
   --sheet-symbol-square: #000;
   --card-title: var(--card-ink);
