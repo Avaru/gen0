@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createTestPinia as createPinia } from './helpers/pinia'
 import { enableAutoUnmount, mount, flushPromises } from '@vue/test-utils'
+import { ref } from 'vue'
 import CharacterView from '@/views/CharacterView.vue'
 import UiApproachRow from '@/components/ui/UiApproachRow.vue'
 import UiSkillRow from '@/components/ui/UiSkillRow.vue'
@@ -38,6 +39,43 @@ afterEach(() => {
 })
 
 describe('editable CBR+PNK sheet', () => {
+  it('shows the roll instructions and inline results link when the guide opens', async () => {
+    const showCharacterGuide = ref(false)
+    const wrapper = mount(CharacterView, {
+      global: { plugins: [createPinia()], provide: { showCharacterGuide } },
+    })
+    showCharacterGuide.value = true
+    await flushPromises()
+    const guide = wrapper.get('#runner-guide')
+    expect(guide.get('h3').text()).toBe('How to roll')
+    expect(guide.find('.dice-equation').exists()).toBe(true)
+    expect(guide.find('button').exists()).toBe(false)
+    expect(guide.get('p a[href="#action-roll-heading"]').text()).toBe('Interpret results')
+  })
+
+  it('offers removal only for filled augmentations and clears only the selected text', async () => {
+    const wrapper = mount(CharacterView, { global: { plugins: [createPinia()] } })
+    const remove = '[aria-label="Remove augmentation 2"]'
+    const field = wrapper.get('[aria-label="Augmentation 2"]')
+    expect(wrapper.find(remove).exists()).toBe(false)
+    await field.setValue('   ')
+    expect(wrapper.find(remove).exists()).toBe(false)
+    await wrapper.get('[aria-label="Augmentation 1"]').setValue('Keep first')
+    await field.setValue('Wired reflexes')
+    await wrapper.get('[aria-label="Augmentation 2 glitched"]').setValue(true)
+    await wrapper.get(remove).trigger('click')
+    expect(field.element).toHaveProperty('value', '')
+    expect(wrapper.find(remove).exists()).toBe(false)
+    expect(wrapper.get('[aria-label="Augmentation 2 glitched"]').element).toHaveProperty(
+      'checked',
+      true,
+    )
+    expect(wrapper.get('[aria-label="Augmentation 1"]').element).toHaveProperty(
+      'value',
+      'Keep first',
+    )
+  })
+
   it('regenerates only the chosen augmentation with the sheet flavor and preserves glitch marks', async () => {
     const pinia = createPinia()
     const wrapper = mount(CharacterView, { global: { plugins: [pinia] } })
@@ -956,16 +994,21 @@ describe('editable CBR+PNK sheet', () => {
     ] as const) {
       const left = wrapper.get(`[aria-label="${label} rating 1"]`)
       const right = wrapper.get(`[aria-label="${label} rating 2"]`)
+      const number = left.element.closest('.sheet-rating-row')!.querySelector('.rating-number')!
       expect(row.value).toBeNull()
+      expect(number.textContent).toBe('0')
       await right.setValue(true)
       expect(row.value).toBe(2)
+      expect(number.textContent).toBe('2')
       expect(left.element).toHaveProperty('checked', true)
       expect(right.element).toHaveProperty('checked', true)
       await right.setValue(false)
       expect(row.value).toBe(1)
+      expect(number.textContent).toBe('1')
       expect(left.element).toHaveProperty('checked', true)
       await left.setValue(false)
       expect(row.value).toBe(0)
+      expect(number.textContent).toBe('0')
       expect(right.element).toHaveProperty('checked', false)
       await left.setValue(true)
       expect(row.value).toBe(1)
@@ -1001,6 +1044,7 @@ describe('editable CBR+PNK sheet', () => {
     await wrapper.get('[aria-label="Aggressive glitched"]').setValue(true)
     expect(approach.attributes('data-state')).toBe('glitched')
     expect(store.sheet.attributeRatings[0]?.value).toBe(2)
+    expect(approach.get('.rating-number').text()).toBe('2')
     await wrapper.get('[aria-label="Aggressive glitched"]').setValue(false)
     expect(approach.attributes('data-state')).toBe('2')
     expect(wrapper.text()).toContain('Weird')

@@ -1,10 +1,6 @@
 <script setup lang="ts">
 import UiSheetSymbol from './UiSheetSymbol.vue'
 import UiSheetCard from './UiSheetCard.vue'
-import UiButton from './UiButton.vue'
-
-defineProps<{ showDiceGuide?: boolean }>()
-const showRollGuide = defineModel<boolean>('showRollGuide', { default: false })
 
 function interpretResults() {
   document.getElementById('action-roll-heading')?.scrollIntoView({
@@ -54,26 +50,12 @@ function interpretResults() {
         easy referencing later.
       </li>
     </ol>
-    <div v-if="showDiceGuide" class="roll-guide">
-      <h3>How to</h3>
-      <div class="roll-guide-actions">
-        <UiButton
-          class="roll-guide-button"
-          variant="secondary"
-          :aria-expanded="showRollGuide"
-          aria-controls="dice-roll-guide"
-          @click="showRollGuide = !showRollGuide"
-          >Roll</UiButton
-        >
-        <UiButton class="roll-guide-button" variant="secondary" @click="interpretResults"
-          >Interpret results</UiButton
-        >
-      </div>
-    </div>
-    <div v-if="showDiceGuide && showRollGuide" id="dice-roll-guide" class="roll-explanation">
+    <h3>How to roll</h3>
+    <div class="roll-explanation">
       <p class="rule">
-        Add the dice from your chosen Approach and Skill, then roll that many dice. Roll two and
-        take the lowest when the no of dice would be 0.
+        Add your Approach and Skill ratings and roll that many dice. If the total is 0, roll two and
+        take the lower result.
+        <a href="#action-roll-heading" @click.prevent="interpretResults">Interpret results</a>.
       </p>
       <div
         class="dice-equation"
@@ -149,27 +131,17 @@ function interpretResults() {
   text-transform: uppercase;
   line-height: 1.5;
 }
-.roll-guide-button {
-  --button-font-size: 1rem;
-  --button-padding-inline: var(--space-3);
-  padding-block: var(--space-1);
-  min-height: 2.25rem;
-}
-.roll-guide {
-  padding-top: var(--space-4);
-}
-.roll-guide h3 {
-  margin: 0 0 var(--space-2);
+h3 {
+  margin: var(--space-4) 0 0;
   color: var(--color-signal);
   font-family: var(--font-display);
   font-size: 1.375rem;
   font-weight: var(--theme-name-weight);
   text-transform: uppercase;
 }
-.roll-guide-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
+.rule a {
+  color: var(--color-signal);
+  white-space: nowrap;
 }
 .roll-explanation {
   align-self: center;

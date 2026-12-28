@@ -24,7 +24,7 @@ export const runnerTraits: RawBit<
   { tags: ['character', 'shadowrun'], value: 'BTL addict', type: 'inner' },
   { tags: ['character'], value: 'gesturing to AR apps', type: 'inner' },
   { tags: ['character'], value: 'eyes fixed on commlink', type: 'inner' },
-  { tags: ['character'], value: 'is beeing followed', type: 'inner' },
+  { tags: ['character'], value: 'is being followed', type: 'inner' },
   { tags: ['character'], value: 'paranoid', type: 'inner' },
   { tags: ['character', 'shadowrun'], value: 'toxic aura', type: 'inner' },
   { tags: ['character'], value: 'guilt-ridden', type: 'inner' },

@@ -10,7 +10,7 @@ const rating = defineModel<CharacterSheet['attributeRatings'][number]>('rating',
 const glitch = defineModel<CharacterSheet['glitches'][number]>('glitch', { required: true })
 </script>
 <template>
-  <UiSheetRatingRow kind="approach" :state="glitch.marked ? 'glitched' : String(rating.value ?? 0)">
+  <UiSheetRatingRow kind="approach" :rating="rating.value" :glitched="glitch.marked">
     <div class="approach-panel">
       <div class="approach-title">
         <label class="approach-name" :for="attribute.id"
@@ -43,6 +43,7 @@ const glitch = defineModel<CharacterSheet['glitches'][number]>('glitch', { requi
 }
 .approach-title {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   gap: var(--space-2);
 }
@@ -58,13 +59,13 @@ const glitch = defineModel<CharacterSheet['glitches'][number]>('glitch', { requi
   line-height: 1.15;
 }
 .approach-negative {
-  visibility: hidden;
+  display: none;
   font-family: var(--font-display);
   font-size: clamp(0.75rem, 2.5vw, 1rem);
   font-weight: var(--theme-name-weight);
 }
 .approach-negative.visible {
-  visibility: visible;
+  display: inline;
 }
 .description {
   color: var(--row-muted);
@@ -77,9 +78,19 @@ const glitch = defineModel<CharacterSheet['glitches'][number]>('glitch', { requi
   align-items: center;
   gap: var(--space-3);
 }
-@media screen and (max-width: 24rem) {
+@media screen {
   .approach-rating {
     gap: var(--space-2);
+  }
+  .approach-rating .hazard {
+    padding-inline: var(--space-1);
+  }
+}
+@media screen and (max-width: 22rem) {
+  .approach-rating .hazard {
+    flex-direction: column;
+    gap: var(--space-1);
+    padding-block: 0;
   }
 }
 </style>

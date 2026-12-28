@@ -1,14 +1,5 @@
 <script setup lang="ts">
-import {
-  computed,
-  inject,
-  nextTick,
-  onBeforeUnmount,
-  onMounted,
-  ref,
-  useTemplateRef,
-  watch,
-} from 'vue'
+import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue'
 import type { Attribute, CharacterSheet, Skill, System } from '@/data/characters/types'
 import UiWorkspace from './UiWorkspace.vue'
 import UiSheetCard from './UiSheetCard.vue'
@@ -71,10 +62,6 @@ const desktopMedia = window.matchMedia('(min-width: 56rem)')
 const printMedia = window.matchMedia('print')
 const desktop = ref(desktopMedia.matches)
 const printing = ref(printMedia.matches)
-const showRollGuide = ref(false)
-watch([showCharacterGuide, desktop], () => {
-  showRollGuide.value = false
-})
 const firstColumn = useTemplateRef('first-column')
 const sheetElement = useTemplateRef('sheet-element')
 const secondColumn = useTemplateRef('second-column')
@@ -122,11 +109,7 @@ onBeforeUnmount(() => {
         <Transition name="guide">
           <div v-if="showCharacterGuide" class="guide-reveal">
             <div class="guide-clip">
-              <UiRunnerGuide
-                id="runner-guide"
-                v-model:show-roll-guide="showRollGuide"
-                :show-dice-guide="!printing"
-              />
+              <UiRunnerGuide id="runner-guide" />
             </div>
           </div>
         </Transition>
@@ -203,7 +186,7 @@ onBeforeUnmount(() => {
       </Teleport>
     </UiWorkspace>
     <UiDiceGuide
-      v-if="showCharacterGuide && showRollGuide && columns && !printing && sheetElement"
+      v-if="showCharacterGuide && columns && !printing && sheetElement"
       :sheet-element="sheetElement"
     />
   </form>

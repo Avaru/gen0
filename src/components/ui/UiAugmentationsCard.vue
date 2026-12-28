@@ -5,12 +5,19 @@ import UiSheetCard from './UiSheetCard.vue'
 import type { CharacterSheet } from '@/data/characters/types'
 import UiToggle from './UiToggle.vue'
 import UiButton from './UiButton.vue'
-import { ref } from 'vue'
+import { ref, useTemplateRef } from 'vue'
 import { generateNames } from '@/generator/categories'
 import type { Flavor } from '@/generator/options'
 
 const props = withDefaults(defineProps<{ flavor?: Flavor }>(), { flavor: 'cyberpunk' })
+const augmentations = defineModel<CharacterSheet['augmentations']>({ required: true })
+const rerollButtons = useTemplateRef('reroll-buttons')
 const error = ref('')
+function remove(index: number) {
+  augmentations.value[index]!.description = ''
+  rerollButtons.value?.[index]?.focus()
+}
+
 function regenerate(index: number) {
   error.value = ''
   try {
@@ -24,8 +31,6 @@ function regenerate(index: number) {
     error.value = cause instanceof Error ? cause.message : 'Could not generate an augmentation.'
   }
 }
-
-const augmentations = defineModel<CharacterSheet['augmentations']>({ required: true })
 </script>
 
 <template>
@@ -71,9 +76,18 @@ const augmentations = defineModel<CharacterSheet['augmentations']>({ required: t
           :aria-label="`Augmentation ${index + 1}`"
         />
         <UiButton
+          v-if="augmentation.description.trim()"
+          appearance="icon"
+          icon="close"
+          variant="secondary"
+          :aria-label="`Remove augmentation ${index + 1}`"
+          :title="`Remove augmentation ${index + 1}`"
+          @click="remove(index)"
+        />
+        <UiButton
+          ref="reroll-buttons"
           appearance="icon"
           icon="reroll"
-          class="regenerate"
           variant="secondary"
           :aria-label="`Regenerate augmentation ${index + 1}`"
           :title="`Regenerate augmentation ${index + 1}`"
@@ -108,22 +122,17 @@ strong {
 }
 
 .augmentation-field {
-  --regenerate-width: 1.75rem;
+  --button-icon-size: 1.75rem;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--regenerate-width);
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
   align-items: start;
   gap: var(--space-1);
   min-width: 0;
 }
-.regenerate {
-  --button-icon-size: var(--regenerate-width);
-}
 @media print {
   .augmentation-field {
     display: block;
-  }
-  .regenerate {
-    display: none !important;
   }
 }
 .glitched {

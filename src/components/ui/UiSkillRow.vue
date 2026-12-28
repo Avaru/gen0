@@ -12,7 +12,7 @@ const rating = defineModel<CharacterSheet['skillRatings'][number]>('rating', { r
 const expertise = defineModel<CharacterSheet['expertises'][number]>('expertise', { required: true })
 </script>
 <template>
-  <UiSheetRatingRow kind="skill" :state="String(rating.value ?? 0)">
+  <UiSheetRatingRow kind="skill" :rating="rating.value">
     <div class="skill-stat">
       <label class="skill-name" :for="skill.id"
         ><UiScrambleText
@@ -61,6 +61,17 @@ const expertise = defineModel<CharacterSheet['expertises'][number]>('expertise',
   min-width: 0;
   grid-column: 2;
   align-self: end;
+}
+@media screen and (max-width: 30rem) {
+  .skill-stat {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .expertises {
+    grid-column: 1;
+  }
 }
 @media screen and (min-width: 56rem) {
   .skill-stat {
